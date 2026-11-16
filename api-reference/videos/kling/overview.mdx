@@ -1,6 +1,6 @@
 ---
 title: "Kling 概览与选型"
-description: "Kling 视频模型能力矩阵、创建入口、统一请求结构、任务查询与计费"
+description: "Kling 视频模型能力矩阵、创建入口、统一请求结构与任务查询"
 ---
 
 Kling 视频模型通过 `/kling/**` 提供，采用 API 2.0 结构：**模型版本写在路径里**，输入放在 `prompt`（文生）或 `contents`（图生、Omni、动作控制），参数放在 `settings`，可选能力放在 `options`。
@@ -138,19 +138,6 @@ curl "https://www.gregapi.com/kling/tasks?task_ids=$PLATFORM_ID" \
 <Warning>
 成片、封面与水印 URL 由上游临时提供，存在有效期，拿到后请及时转存到自己的存储。
 </Warning>
-
-## 计费
-
-按模型、分辨率、时长和是否带视频输入分档，开启原生音频会改变档位。控制台「模型广场」展示的单次积分参考：
-
-| 模型 | 积分/次（参考） |
-|---|---|
-| `kling-3.0` | 9 |
-| `kling-3.0-turbo` | 8 |
-| `kling-4.0` | 3 |
-| `kling-4.0-flash` | 3 |
-
-实际扣费按请求的分辨率与时长档位结算，以控制台与账单记录为准。响应中的 `billing[]` 是上游消费信息，保留原值，不等同于平台客户实际扣款金额。
 
 ## 相关内容
 

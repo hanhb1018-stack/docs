@@ -1,6 +1,6 @@
 ---
 title: "Kling Overview"
-description: "Kling video model matrix, create endpoints, unified request structure, task query and billing"
+description: "Kling video model matrix, create endpoints, unified request structure, and task query"
 ---
 
 Kling video models are served under `/kling/**` using the API 2.0 structure: **the model version lives in the path**, input goes in `prompt` (text-to-video) or `contents` (image-to-video, Omni, motion control), generation parameters go in `settings`, and optional capabilities go in `options`.
@@ -138,19 +138,6 @@ Treat only `succeeded` as success and keep polling otherwise. Start polling at 5
 <Warning>
 Video, cover, and watermark URLs are temporary upstream links with an expiry; copy them to your own storage promptly.
 </Warning>
-
-## Billing
-
-Billing is tiered by model, resolution, duration, and whether a video input is supplied; enabling native audio also changes the tier. Single-generation credit references shown in the console's model gallery:
-
-| Model | Credits per generation (reference) |
-|---|---|
-| `kling-3.0` | 9 |
-| `kling-3.0-turbo` | 8 |
-| `kling-4.0` | 3 |
-| `kling-4.0-flash` | 3 |
-
-Actual charges settle against the resolution and duration tier of each request; the console and billing records are authoritative. The `billing[]` array in responses carries upstream consumption data and does not equal what the customer is charged.
 
 ## Related
 
