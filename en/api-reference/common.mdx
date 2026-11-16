@@ -26,6 +26,7 @@ All capabilities share one domain; append the path for the protocol you use:
 | Volcengine Ark | `/volcark/*` | Doubao Seedance tasks and asset library |
 | MiniMax | `/minimaxi/*` | Video generation, speech synthesis, voice cloning |
 | Vidu | `/vidu/ent/v2/*` | Vidu video generation and query |
+| Kling | `/kling/*` | Kling video generation, task query, voice and element resources |
 | Console and account | `/api/user/*` | Balance, profile |
 | Query authorization | `/api/query/v1/*` | Read-only access to balance, logs, async tasks and other operational data |
 
@@ -69,6 +70,7 @@ Long-running capabilities — video, async images, async speech — all follow t
 | OpenAI compatible video | `POST /v1/video/generations` | `GET /v1/video/generations/{task_id}` | `task_id` |
 | Volcengine Ark task | `POST /volcark/api/v3/contents/generations/tasks` | `GET /volcark/api/v3/contents/generations/tasks/{task_id}` | `id` |
 | MiniMax video | `POST /minimaxi/v2/video_generation` | `GET /minimaxi/v2/query/video_generation/{task_id}` | `task_id` |
+| Kling video | `POST /kling/{capability}/kling-3.0` and similar | `GET /kling/tasks?task_ids={id}` | `platform_id` |
 
 Polling: start at 5-second intervals and widen to 10–20 seconds; stop as soon as the task is `succeeded` / `failed`.
 

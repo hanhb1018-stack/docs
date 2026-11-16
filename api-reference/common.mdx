@@ -26,6 +26,7 @@ export TOKEN="oh-xxxxxxxxxxxxxxxx"
 | 火山方舟 | `/volcark/*` | Doubao Seedance 任务与素材库 |
 | MiniMax | `/minimaxi/*` | 视频生成、语音合成、音色复刻 |
 | Vidu | `/vidu/ent/v2/*` | Vidu 视频生成与查询 |
+| Kling | `/kling/*` | Kling 视频生成、任务查询与声线/主体资源 |
 | 控制台与账号 | `/api/user/*` | 余额、个人资料 |
 | 查询授权 | `/api/query/v1/*` | 只读查询余额、日志、异步任务等运营数据 |
 
@@ -69,6 +70,7 @@ Content-Type: application/json
 | OpenAI 兼容视频 | `POST /v1/video/generations` | `GET /v1/video/generations/{task_id}` | `task_id` |
 | 火山方舟任务 | `POST /volcark/api/v3/contents/generations/tasks` | `GET /volcark/api/v3/contents/generations/tasks/{task_id}` | `id` |
 | MiniMax 视频 | `POST /minimaxi/v2/video_generation` | `GET /minimaxi/v2/query/video_generation/{task_id}` | `task_id` |
+| Kling 视频 | `POST /kling/{capability}/kling-3.0` 等 | `GET /kling/tasks?task_ids={id}` | `platform_id` |
 
 轮询建议：首次间隔 5 秒，逐步放宽到 10–20 秒；进入 `succeeded` / `failed` 后立即停止。
 

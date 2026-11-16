@@ -1,0 +1,148 @@
+---
+title: "文生视频与图生视频"
+description: "kling-3.0、kling-3.0-turbo、kling-4.0、kling-4.0-flash 的提示词与关键帧用法"
+---
+
+用一段提示词或一张首帧生成视频。文生视频把提示词放在顶层 `prompt`，图生视频把提示词和关键帧放进 `contents`。
+
+Base URL、鉴权与异步任务范式见 [通用约定](/api-reference/common)；模型能力与入口一览见 [Kling 概览](/api-reference/videos/kling/overview)。
+
+## 可用入口
+
+| 模型 | 文生视频 | 图生视频 | 分辨率 | 时长 |
+|---|---|---|---|---|
+| `kling-3.0` | `/kling/text-to-video/kling-3.0` | `/kling/image-to-video/kling-3.0` | `720p` / `1080p` / `4k` | 3–15 秒 |
+| `kling-3.0-turbo` | `/kling/text-to-video/kling-3.0-turbo` | `/kling/image-to-video/kling-3.0-turbo` | `720p` / `1080p` / `4k` | 3–15 秒 |
+| `kling-4.0` | `/kling/text-to-video/kling-4.0` | `/kling/image-to-video/kling-4.0` | `720p` / `1080p` | 3–30 秒 |
+| `kling-4.0-flash` | `/kling/text-to-video/kling-4.0-flash` | `/kling/image-to-video/kling-4.0-flash` | 仅 `720p` | 3–20 秒 |
+
+## 文生视频
+
+```bash
+export BASE_URL="https://www.gregapi.com"
+export TOKEN="oh-xxxxxxxxxxxxxxxx"
+```
+
+<CodeGroup>
+```bash cURL
+curl -X POST "$BASE_URL/kling/text-to-video/kling-3.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "一列火车在日出时分穿过积雪的山谷，镜头缓慢横移",
+    "settings": {
+      "resolution": "720p",
+      "duration": 5,
+      "aspect_ratio": "16:9"
+    },
+    "options": {
+      "external_task_id": "my-kling-text-001"
+    }
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://www.gregapi.com/kling/text-to-video/kling-3.0",
+    headers={
+        "Authorization": "Bearer oh-xxxxxxxxxxxxxxxx",
+        "Content-Type": "application/json",
+    },
+    json={
+        "prompt": "一列火车在日出时分穿过积雪的山谷，镜头缓慢横移",
+        "settings": {"resolution": "720p", "duration": 5, "aspect_ratio": "16:9"},
+        "options": {"external_task_id": "my-kling-text-001"},
+    },
+)
+print(resp.json())
+```
+
+```js Node.js
+const resp = await fetch("https://www.gregapi.com/kling/text-to-video/kling-3.0", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer oh-xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    prompt: "一列火车在日出时分穿过积雪的山谷，镜头缓慢横移",
+    settings: { resolution: "720p", duration: 5, aspect_ratio: "16:9" },
+    options: { external_task_id: "my-kling-text-001" },
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+### 文生参数
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `prompt` | string | 是 | 文本提示词，顶层字段 |
+| `settings.resolution` | string | 否 | 默认 `720p`；`kling-4.0-flash` 仅支持 `720p` |
+| `settings.duration` | integer | 否 | 秒数；`kling-3.0` 为 3–15，`kling-4.0` 为 3–30，`kling-4.0-flash` 为 3–20 |
+| `settings.aspect_ratio` | string | 否 | `kling-4.0` 与 `kling-4.0-flash` 支持 `21:9` / `16:9` / `9:16` / `1:1`，默认 `16:9` |
+| `settings.audio` | string | 否 | `kling-3.0` 为 `native` / `off`；`kling-3.0-turbo` 不传，音频固定 |
+| `settings.multi_shot` | boolean | 否 | 多镜头开关，默认 `true`；分镜直接写在提示词里 |
+| `options.callback_url` | string | 否 | 公网 HTTPS 回调地址 |
+| `options.external_task_id` | string | 否 | 业务编号，建议每次新建任务都用新的 UUID |
+| `options.watermark_info.enabled` | boolean | 否 | 是否同时返回水印版本，默认 `false` |
+
+## 图生视频
+
+图生视频用 `contents` 描述输入，至少包含一张关键帧。提示词也必须写成 `contents` 中的一项。
+
+| `contents[].type` | 说明 | 适用 |
+|---|---|---|
+| `prompt` | 提示词，文本放在 `text` 字段 | 全部 |
+| `first_frame` | 首帧图片，`url` 指向可访问的图片 | 全部 |
+| `middle_frame` | 中间关键帧 | `kling-4.0`、`kling-4.0-flash` |
+| `last_frame` | 尾帧图片 | `kling-4.0`、`kling-4.0-flash` |
+| `refer_image` | 参考图，在提示词中用 `@id` 引用 | Omni 入口，见 [Omni 视频](/api-reference/videos/kling/omni) |
+
+```bash
+curl -X POST "$BASE_URL/kling/image-to-video/kling-3.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "prompt", "text": "镜头缓慢推近，人物保持原有表情"},
+      {"type": "first_frame", "url": "https://your-host.com/first-frame.jpg"}
+    ],
+    "settings": {
+      "resolution": "720p",
+      "duration": 5,
+      "audio": "native"
+    },
+    "options": {
+      "external_task_id": "my-kling-image-001"
+    }
+  }'
+```
+
+### 关键帧规则
+
+| 模型 | 关键帧约束 |
+|---|---|
+| `kling-3.0` / `kling-3.0-turbo` | 以输入图为首帧；图生请求省略 `settings.aspect_ratio` |
+| `kling-4.0` | 支持首帧、中间帧、尾帧组合；画幅由关键帧决定，不传 `aspect_ratio` |
+| `kling-4.0-flash` | `contents` 中恰好包含一张 `first_frame`，可追加 `prompt`，不支持多关键帧 |
+
+<Warning>
+`contents[].url` 必须是上游可下载的公网地址，字段名是 `url`，不是 `image_url`。图生请求不要传 `settings.aspect_ratio`，否则画幅判定会与输入图冲突。
+</Warning>
+
+## 相关
+
+创建成功后用 `platform_id` 查询成片，见 [Kling 概览 · 查询任务](/api-reference/videos/kling/overview#查询任务)。
+
+<CardGroup cols={2}>
+  <Card title="Kling 概览" icon="compass" href="/api-reference/videos/kling/overview">
+    模型矩阵、请求结构与计费。
+  </Card>
+  <Card title="Omni 视频" icon="wand" href="/api-reference/videos/kling/omni">
+    参考图、参考视频与视频编辑。
+  </Card>
+</CardGroup>

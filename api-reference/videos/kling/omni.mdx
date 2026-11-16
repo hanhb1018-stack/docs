@@ -1,0 +1,124 @@
+---
+title: "Omni 视频"
+description: "kling-3.0-omni、kling-4.0、kling-4.0-flash 的参考图、参考视频与视频编辑"
+---
+
+Omni 入口把关键帧、参考图、参考视频、待编辑视频、主体和声线统一放进 `contents`，由提示词通过 `@id` 指定每个素材怎么用。适合多人多镜头、动作迁移和连续编辑这几类场景。
+
+Base URL、鉴权与异步任务范式见 [通用约定](/api-reference/common)；模型能力与入口一览见 [Kling 概览](/api-reference/videos/kling/overview)。
+
+## 可用入口
+
+| 模型 | 路径 | 分辨率 | 时长 | 画幅 |
+|---|---|---|---|---|
+| `kling-3.0-omni` | `/kling/omni-video/kling-3.0-omni` | `720p` / `1080p` / `4k` | 3–15 秒 | `settings.aspect_ratio` |
+| `kling-4.0` | `/kling/omni-video/kling-4.0` | `720p` / `1080p` | 3–30 秒 | 默认 `adaptive`，支持 `adaptive` |
+| `kling-4.0-flash` | `/kling/omni-video/kling-4.0-flash` | 仅 `720p` | 3–20 秒 | 默认 `adaptive` |
+
+4.0 与 Flash 支持 `21:9` / `16:9` / `9:16` / `1:1`，另支持 `adaptive`。
+
+## 素材类型
+
+| `contents[].type` | 关键字段 | 用途 |
+|---|---|---|
+| `prompt` | `text` | 提示词，描述目标画面与素材用法 |
+| `first_frame` | `url` | 首帧 |
+| `middle_frame` | `url` | 中间关键帧 |
+| `last_frame` | `url` | 尾帧 |
+| `refer_image` | `url`、`id` | 参考图，主体外观、场景或道具 |
+| `feature_video` | `url`、`id` | 参考视频，迁移动作或镜头节奏 |
+| `base_video` | `url`、`id` | 待编辑视频，最多 1 段 |
+| `element` | `element_id`、`id` | 已建主体，提示词用 `@id` 引用 |
+| `voice` | `voice_id`、`id` | 声线，提示词用 `@id` 引用 |
+
+`id` 是素材在提示词里的引用名，同一任务内必须唯一；`element_id`、`voice_id` 填资源查询返回的实际编号。
+
+## 参考视频
+
+用 `feature_video` 提供动作或风格参考，并在提示词里用 `@id` 说明如何参考。
+
+```bash
+curl -X POST "$BASE_URL/kling/omni-video/kling-4.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "prompt", "text": "参考 @motion 的手部动作，生成一段在木桌上拿起红色杯子的视频"},
+      {"type": "feature_video", "url": "https://your-host.com/reference-motion.mp4", "id": "motion"}
+    ],
+    "settings": {
+      "resolution": "720p",
+      "duration": 3
+    },
+    "options": {
+      "external_task_id": "my-kling-omni-001"
+    }
+  }'
+```
+
+## 编辑已有视频
+
+把待编辑视频作为 `base_video` 提交，提示词写明只改动什么。连续编辑时，上一轮的成片 URL 就是下一轮的 `base_video`，每次提交用不同的 `external_task_id`。
+
+```bash
+curl -X POST "$BASE_URL/kling/omni-video/kling-4.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "prompt", "text": "编辑 @base，只把红杯的杯身与把手改成蓝色，保留人物、动作、构图、镜头、时长和原声"},
+      {"type": "base_video", "url": "https://your-host.com/round-1.mp4", "id": "base"}
+    ],
+    "settings": {
+      "resolution": "1080p",
+      "audio": "original"
+    },
+    "options": {
+      "external_task_id": "my-kling-omni-002"
+    }
+  }'
+```
+
+编辑时省略时长和画幅，输出时长跟随输入视频。
+
+## 音频规则
+
+| 取值 | 说明 |
+|---|---|
+| `native` | 生成与画面匹配的原生音频；Omni 默认值 |
+| `original` | 保留输入视频原声，必须提供 `base_video` 或 `feature_video` |
+| `off` | 不生成音频 |
+
+<Warning>
+使用 `feature_video` 时不能生成原生音频。用 `base_video` 做编辑时不支持原生音频，也不支持首尾帧，需关闭 `settings.multi_shot`。`audio=original` 时不能同时引用 `voice`。`kling-4.0-flash` 不接受独立 `voice` 素材。
+</Warning>
+
+## 素材数量上限
+
+| 素材 | 上限 |
+|---|---|
+| 图片（关键帧与参考图） | 10 张 |
+| 视频与视频主体 | 合计 5 项，累计时长 30 秒以内 |
+| `base_video` | 最多 1 段 |
+| 主体 | 7 个，其中视频主体最多 3 个 |
+| 声线 | 3 个（Flash 不支持独立声线） |
+| 全部素材合计 | 15 项 |
+
+`kling-4.0-flash` 的单段输入视频与输入视频总时长均为 3–20 秒。
+
+## 主体与声线
+
+主体和声线是可选资源，创建后拿到 `element_id` / `voice_id` 再在 `contents` 中引用。自定义主体创建目前暂未开放；官方预设声线可以查询并使用。
+
+## 相关
+
+创建成功后用 `platform_id` 查询成片，见 [Kling 概览 · 查询任务](/api-reference/videos/kling/overview#查询任务)。
+
+<CardGroup cols={2}>
+  <Card title="文生视频与图生视频" icon="image" href="/api-reference/videos/kling/text-and-image">
+    提示词、关键帧与画幅规则。
+  </Card>
+  <Card title="动作控制" icon="person-walking" href="/api-reference/videos/kling/motion-control">
+    用参考视频驱动人物动作。
+  </Card>
+</CardGroup>

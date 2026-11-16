@@ -1,0 +1,80 @@
+---
+title: "动作控制"
+description: "kling-3.0 动作控制：用参考视频驱动参考图中的人物动作"
+---
+
+动作控制拿一张人物图作主体、拿一段视频作动作来源，生成该人物做出该动作的成片。入口只有一个模型：`kling-3.0`。
+
+Base URL、鉴权与异步任务范式见 [通用约定](/api-reference/common)；模型能力与入口一览见 [Kling 概览](/api-reference/videos/kling/overview)。
+
+## 请求结构
+
+`POST /kling/motion-control/kling-3.0`
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `contents[].type=image` | 是 | 人物图，`url` 指向公网可访问图片 |
+| `contents[].type=video` | 是 | 动作参考视频，`url` 指向公网可访问视频 |
+| `contents[].type=element` | 否 | 已建主体，配合 `element_id` 与 `id` 使用 |
+| `settings.character_orientation` | 是 | `image` 或 `video`，决定人物朝向跟随图片还是参考视频 |
+| `settings.audio` | 否 | `original` / `off` |
+| `settings.resolution` | 否 | `720p` / `1080p`，默认 `720p`；动作控制不支持 4K |
+| `options.external_task_id` | 否 | 业务编号，建议每次用新的 UUID |
+| `options.callback_url` | 否 | 公网 HTTPS 回调地址 |
+
+动作控制**不传 `settings.duration`**，输出时长由输入视频决定。
+
+## 示例
+
+```bash
+export BASE_URL="https://www.gregapi.com"
+export TOKEN="oh-xxxxxxxxxxxxxxxx"
+
+curl -X POST "$BASE_URL/kling/motion-control/kling-3.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "image", "url": "https://your-host.com/character.png"},
+      {"type": "video", "url": "https://your-host.com/motion.mp4"}
+    ],
+    "settings": {
+      "character_orientation": "video",
+      "audio": "original",
+      "resolution": "1080p"
+    },
+    "options": {
+      "external_task_id": "my-kling-motion-001"
+    }
+  }'
+```
+
+## 朝向与时长限制
+
+| `character_orientation` | 参考视频时长上限 | 说明 |
+|---|---|---|
+| `image` | 10 秒 | 人物朝向跟随参考图，动作来自视频 |
+| `video` | 30 秒 | 人物朝向跟随参考视频 |
+
+使用主体时必须跟随视频朝向。成片可能因有效动作裁切而短于参考视频，按实际输出时长结算。
+
+<Warning>
+动作控制不支持 4K，`settings.character_orientation` 为必填项。请不要传 `settings.duration`，时长以输入视频为准。
+</Warning>
+
+## 计费
+
+动作控制按上游实际输出的视频时长结算，不按请求时长。积分档位参考控制台「模型广场」，实际扣费以账单记录为准。
+
+## 相关
+
+创建成功后用 `platform_id` 查询成片，见 [Kling 概览 · 查询任务](/api-reference/videos/kling/overview#查询任务)。
+
+<CardGroup cols={2}>
+  <Card title="Kling 概览" icon="compass" href="/api-reference/videos/kling/overview">
+    模型矩阵、请求结构与计费。
+  </Card>
+  <Card title="Omni 视频" icon="wand" href="/api-reference/videos/kling/omni">
+    参考图、参考视频与视频编辑。
+  </Card>
+</CardGroup>

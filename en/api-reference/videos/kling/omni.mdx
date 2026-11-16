@@ -1,0 +1,124 @@
+---
+title: "Omni Video"
+description: "Reference images, reference videos, and video editing for kling-3.0-omni, kling-4.0, and kling-4.0-flash"
+---
+
+The Omni endpoints put keyframes, reference images, reference videos, the video to edit, elements, and voices into one `contents` array, and the prompt addresses each input by `@id`. This suits multi-person multi-shot scenes, motion transfer, and chained editing.
+
+For the base URL, authentication, and the async task pattern, see [Common conventions](/en/api-reference/common). For the model matrix see [Kling overview](/en/api-reference/videos/kling/overview).
+
+## Available endpoints
+
+| Model | Path | Resolution | Duration | Frame ratio |
+|---|---|---|---|---|
+| `kling-3.0-omni` | `/kling/omni-video/kling-3.0-omni` | `720p` / `1080p` / `4k` | 3–15s | `settings.aspect_ratio` |
+| `kling-4.0` | `/kling/omni-video/kling-4.0` | `720p` / `1080p` | 3–30s | Defaults to `adaptive`; `adaptive` supported |
+| `kling-4.0-flash` | `/kling/omni-video/kling-4.0-flash` | `720p` only | 3–20s | Defaults to `adaptive` |
+
+4.0 and Flash accept `21:9` / `16:9` / `9:16` / `1:1` in addition to `adaptive`.
+
+## Input types
+
+| `contents[].type` | Key fields | Purpose |
+|---|---|---|
+| `prompt` | `text` | Prompt describing the target shot and how to use each input |
+| `first_frame` | `url` | First frame |
+| `middle_frame` | `url` | Middle keyframe |
+| `last_frame` | `url` | Last frame |
+| `refer_image` | `url`, `id` | Reference image for subject appearance, scene, or prop |
+| `feature_video` | `url`, `id` | Reference video for motion or camera rhythm |
+| `base_video` | `url`, `id` | Video to edit; at most one |
+| `element` | `element_id`, `id` | Existing element referenced as `@id` |
+| `voice` | `voice_id`, `id` | Voice referenced as `@id` |
+
+`id` is the reference name used in the prompt and must be unique within a task. `element_id` and `voice_id` must be the actual IDs returned by the resource endpoints.
+
+## Reference video
+
+Provide motion or style with `feature_video`, then explain how to use it in the prompt via `@id`.
+
+```bash
+curl -X POST "$BASE_URL/kling/omni-video/kling-4.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "prompt", "text": "Follow the hand motion in @motion to produce a video picking up a red cup from a wooden table"},
+      {"type": "feature_video", "url": "https://your-host.com/reference-motion.mp4", "id": "motion"}
+    ],
+    "settings": {
+      "resolution": "720p",
+      "duration": 3
+    },
+    "options": {
+      "external_task_id": "my-kling-omni-001"
+    }
+  }'
+```
+
+## Edit an existing video
+
+Submit the video to edit as `base_video` and state exactly what should change in the prompt. For chained edits, the previous round's output URL becomes the next round's `base_video`, with a different `external_task_id` each time.
+
+```bash
+curl -X POST "$BASE_URL/kling/omni-video/kling-4.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "prompt", "text": "Edit @base: change only the body and handle of the red cup to blue; keep the people, motion, composition, camera, duration, and original audio"},
+      {"type": "base_video", "url": "https://your-host.com/round-1.mp4", "id": "base"}
+    ],
+    "settings": {
+      "resolution": "1080p",
+      "audio": "original"
+    },
+    "options": {
+      "external_task_id": "my-kling-omni-002"
+    }
+  }'
+```
+
+Omit duration and frame ratio when editing — the output follows the input video.
+
+## Audio rules
+
+| Value | Description |
+|---|---|
+| `native` | Generate native audio matched to the picture; the Omni default |
+| `original` | Keep the input video's original audio; requires `base_video` or `feature_video` |
+| `off` | No audio |
+
+<Warning>
+Native audio cannot be generated when `feature_video` is used. Editing with `base_video` supports neither native audio nor first/last frames, and requires `settings.multi_shot` to be off. `audio=original` cannot be combined with a `voice` reference. `kling-4.0-flash` does not accept standalone `voice` inputs.
+</Warning>
+
+## Input limits
+
+| Input | Limit |
+|---|---|
+| Images (keyframes and reference images) | 10 |
+| Videos plus video elements | 5 items combined, 30 seconds total |
+| `base_video` | At most 1 |
+| Elements | 7, of which at most 3 are video elements |
+| Voices | 3 (Flash does not support standalone voices) |
+| All inputs combined | 15 items |
+
+For `kling-4.0-flash`, each input video and the total input video duration must be 3–20 seconds.
+
+## Elements and voices
+
+Elements and voices are optional resources: create them first, then reference the returned `element_id` / `voice_id` in `contents`. Custom element creation is not open yet; official preset voices can be queried and used.
+
+## Related
+
+After a successful create, query the result with `platform_id`; see [Kling overview · Query a task](/en/api-reference/videos/kling/overview#query-a-task).
+
+<CardGroup cols={2}>
+  <Card title="Text and image to video" icon="image" href="/en/api-reference/videos/kling/text-and-image">
+    Prompts, keyframes, and frame-ratio rules.
+  </Card>
+  <Card title="Motion control" icon="person-walking" href="/en/api-reference/videos/kling/motion-control">
+    Drive character motion from a reference video.
+  </Card>
+</CardGroup>

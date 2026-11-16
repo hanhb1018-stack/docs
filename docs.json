@@ -84,6 +84,15 @@
                       "api-reference/videos/vidu-video-generation",
                       "api-reference/videos/vidu-video-query"
                     ]
+                  },
+                  {
+                    "group": "Kling",
+                    "pages": [
+                      "api-reference/videos/kling/overview",
+                      "api-reference/videos/kling/text-and-image",
+                      "api-reference/videos/kling/omni",
+                      "api-reference/videos/kling/motion-control"
+                    ]
                   }
                 ]
               },
@@ -180,6 +189,15 @@
                     "pages": [
                       "en/api-reference/videos/vidu-video-generation",
                       "en/api-reference/videos/vidu-video-query"
+                    ]
+                  },
+                  {
+                    "group": "Kling",
+                    "pages": [
+                      "en/api-reference/videos/kling/overview",
+                      "en/api-reference/videos/kling/text-and-image",
+                      "en/api-reference/videos/kling/omni",
+                      "en/api-reference/videos/kling/motion-control"
                     ]
                   }
                 ]

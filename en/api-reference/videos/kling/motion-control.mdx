@@ -1,0 +1,80 @@
+---
+title: "Motion Control"
+description: "kling-3.0 motion control: drive a character in a reference image with the motion from a reference video"
+---
+
+Motion control takes a character image as the subject and a video as the motion source, producing a clip where that character performs that motion. Only one model provides it: `kling-3.0`.
+
+For the base URL, authentication, and the async task pattern, see [Common conventions](/en/api-reference/common). For the model matrix see [Kling overview](/en/api-reference/videos/kling/overview).
+
+## Request structure
+
+`POST /kling/motion-control/kling-3.0`
+
+| Field | Required | Description |
+|---|---|---|
+| `contents[].type=image` | Yes | Character image; `url` points to a publicly accessible image |
+| `contents[].type=video` | Yes | Motion reference video; `url` points to a publicly accessible video |
+| `contents[].type=element` | No | Existing element, used with `element_id` and `id` |
+| `settings.character_orientation` | Yes | `image` or `video`, deciding whether the character orientation follows the image or the reference video |
+| `settings.audio` | No | `original` / `off` |
+| `settings.resolution` | No | `720p` / `1080p`, default `720p`; motion control does not support 4K |
+| `options.external_task_id` | No | Business task ID; use a new UUID each time |
+| `options.callback_url` | No | Public HTTPS callback URL |
+
+Motion control **does not accept `settings.duration`** — the output duration follows the input video.
+
+## Example
+
+```bash
+export BASE_URL="https://www.gregapi.com"
+export TOKEN="oh-xxxxxxxxxxxxxxxx"
+
+curl -X POST "$BASE_URL/kling/motion-control/kling-3.0" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contents": [
+      {"type": "image", "url": "https://your-host.com/character.png"},
+      {"type": "video", "url": "https://your-host.com/motion.mp4"}
+    ],
+    "settings": {
+      "character_orientation": "video",
+      "audio": "original",
+      "resolution": "1080p"
+    },
+    "options": {
+      "external_task_id": "my-kling-motion-001"
+    }
+  }'
+```
+
+## Orientation and duration limits
+
+| `character_orientation` | Reference video limit | Description |
+|---|---|---|
+| `image` | 10s | Character orientation follows the reference image; motion comes from the video |
+| `video` | 30s | Character orientation follows the reference video |
+
+When an element is used, the orientation must follow the video. The output may be shorter than the reference video when valid motion is cropped; billing follows the actual output duration.
+
+<Warning>
+Motion control does not support 4K, and `settings.character_orientation` is required. Do not send `settings.duration` — the duration follows the input video.
+</Warning>
+
+## Billing
+
+Motion control settles against the upstream's actual output duration, not the requested duration. See the console's model gallery for the credit tier; billing records are authoritative.
+
+## Related
+
+After a successful create, query the result with `platform_id`; see [Kling overview · Query a task](/en/api-reference/videos/kling/overview#query-a-task).
+
+<CardGroup cols={2}>
+  <Card title="Kling overview" icon="compass" href="/en/api-reference/videos/kling/overview">
+    Model matrix, request structure, and billing.
+  </Card>
+  <Card title="Omni video" icon="wand" href="/en/api-reference/videos/kling/omni">
+    Reference images, reference videos, and video editing.
+  </Card>
+</CardGroup>
