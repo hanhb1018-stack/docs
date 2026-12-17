@@ -3,19 +3,23 @@ title: "GPT Image Generation"
 description: "Call GPT image models via the OpenAI-compatible API for text-to-image, editing and async tasks"
 ---
 
-Generate and edit images with OpenAI GPT image models through the OpenAI-compatible interface. This document covers both the `gpt-image-2` and `gpt-image-2.5` series, which share the same generation, editing, and async endpoints but differ in model names, quality tiers, and resolution behavior.
+Generate and edit images with OpenAI GPT image models through the OpenAI-compatible interface. This document covers both the `gpt-image-2` and `gpt-image-2.5` series, which share the same generation, editing, and async endpoints and differ only in model names and quality tiers; the `size` format is identical.
 
 <Note>
 This page covers **GPT image generation only** (`gpt-image-2` and the `gpt-image-2.5` series). For Doubao Seedream see [Seedream 5.0](/en/api-reference/images/doubao-seedream-5-0); for Gemini image generation see [Gemini Image Generation](/en/api-reference/images/gemini/image-generation).
 </Note>
+
+<Warning>
+`size` accepts pixel dimensions in `widthxheight` form (such as `1024x1024` or `1536x1024`) or `auto`. Tier strings such as `1K` / `2K` / `4K` are **not** supported and are rejected as invalid parameters.
+</Warning>
 
 ## Model Overview
 
 | Model | Quality tiers | Resolution | Positioning |
 |---|---|---|---|
 | `gpt-image-2` | `low` / `medium` / `high` | Any valid `widthxheight` | Recommended default; high-quality generation and editing, text rendering, transparent backgrounds (preview) |
-| `gpt-image-2.5-sunburst` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | `1K` / `2K` / `4K` | Precision editing, stronger reference preservation and layout control |
-| `gpt-image-2.5-flare` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | `1K` / `2K` / `4K` | Low latency, high throughput for batch generation |
+| `gpt-image-2.5-sunburst` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | Any valid `widthxheight` | Precision editing, stronger reference preservation and layout control |
+| `gpt-image-2.5-flare` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | Any valid `widthxheight` | Low latency, high throughput for batch generation |
 
 > Enable the model on the OpenAI official or compatible channel first, then replace `model` in the examples with the exact model name. Actual model availability and parameter support are subject to channel validation. `gpt-image-2` supports both per-image and token billing; the `gpt-image-2.5` series supports token billing only.
 
@@ -67,7 +71,7 @@ print(result.data[0].b64_json)
 | `prompt` | string | Yes | Image description text |
 | `model` | string | Yes | `gpt-image-2` |
 | `n` | integer | No | Number of images, default 1; some channels only support `n=1` |
-| `size` | string | No | `widthxheight` or `auto`, default `1024x1024` |
+| `size` | string | No | `widthxheight` or `auto`, default `1024x1024`; common values are `1024x1024` / `1536x1024` / `1024x1536`. Tier strings such as `1K` / `2K` / `4K` are **not** supported |
 | `quality` | string | No | `low` / `medium` / `high` / `auto`; platform default `low` |
 | `background` | string | No | `transparent` / `opaque` / `auto` (transparency is a preview feature) |
 | `output_format` | string | No | `png` (default) / `jpeg` / `webp` |
@@ -80,7 +84,7 @@ print(result.data[0].b64_json)
 
 ### Resolution rules
 
-`gpt-image-2` accepts a `size` of `widthxheight` or `auto`. Any resolution is valid as long as all of these constraints hold:
+`size` accepts pixel dimensions in `widthxheight` form or `auto` only. Tier strings such as `1K` / `2K` / `4K` are **not** supported and are rejected as invalid parameters. The official common sizes are `1024x1024` (square), `1536x1024` (landscape), and `1024x1536` (portrait). A custom size must satisfy all of these constraints:
 
 | Constraint | Rule |
 |---|---|
@@ -90,7 +94,7 @@ print(result.data[0].b64_json)
 | Alignment | Both width and height must be multiples of 16 |
 | Aspect ratio | Long edge : short edge no greater than 3:1 |
 
-Sizes exceeding `2560x1440` (~2K) are experimental and may produce more variable results.
+Sizes with more than 3,686,400 total pixels (~`2560x1440`) are experimental and may produce more variable results.
 
 Common values:
 
@@ -100,8 +104,11 @@ Common values:
 | `1024x1024` | General-purpose square |
 | `1536x1024` | Landscape 3:2 |
 | `1024x1536` | Portrait 2:3 |
-| `2560x1440` | 2K landscape 16:9 (recommended reliability ceiling) |
-| `3840x2160` | 4K (experimental; round down to `3824x2144` under the `<3840` rule) |
+| `2560x1440` | Landscape 16:9 (recommended reliability ceiling) |
+| `1536x864` | Landscape 16:9 (common for slides) |
+| `3824x2144` | High-pixel experimental value (near the max-edge limit) |
+
+Size does not change how composition works: for complex layouts, generate at the default size first and confirm where labels and connectors land, then switch to a larger size. Keep `quality` unchanged when comparing sizes so quality differences are not mistaken for size differences.
 
 Actual available sizes remain subject to the channel your account routes to.
 
@@ -131,8 +138,7 @@ Actual available sizes remain subject to the channel your account routes to.
 | `model` | string | Yes | `gpt-image-2.5-sunburst` or `gpt-image-2.5-flare` |
 | `n` | integer | No | Number of images; configured per channel, up to 1 unless configured otherwise |
 | `quality` | string | No | `low` / `medium` / `high` / `xhigh` / `max` / `auto` |
-| `size` | string | No | Resolution tier `1K` / `2K` / `4K` (unlike `gpt-image-2`'s `widthxheight`) |
-| `aspect_ratio` | string | No | Explicit aspect ratio for flexible composition |
+| `size` | string | No | `widthxheight` or `auto`, default `1024x1024`; same rules as `gpt-image-2`, tier strings such as `1K` / `2K` / `4K` are **not** supported |
 | `output_format` | string | No | `png` / `jpeg` / `webp` |
 | `response_format` | string | No | `url` / `b64_json` |
 | `moderation` | string | No | `low` / `auto` |
@@ -140,7 +146,7 @@ Actual available sizes remain subject to the channel your account routes to.
 
 ### Notes
 
-- The 2.5 series uses resolution tiers (`1K` / `2K` / `4K`) with `aspect_ratio`, rather than `gpt-image-2`'s exact pixel sizes.
+- `size` behaves exactly like `gpt-image-2`: pass a `widthxheight` pixel size or `auto`; the aspect ratio follows from the size itself, so `aspect_ratio` is not needed and not supported. The same constraints apply: multiples of 16, max edge 3840 px, and a long-to-short edge ratio no greater than 3:1.
 - Returning URLs requires platform object storage configuration.
 - Billing is token-based by default: text input $5/M, cached text $1.25/M, image input $8/M, cached image $2/M, image output $30/M (M = million tokens; account pricing prevails). Rate source: [OpenAI pricing](https://developers.openai.com/api/docs/pricing#image-generation).
 
@@ -159,7 +165,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   "model": "gpt-image-2.5-sunburst",
   "prompt": "A clean studio product photo of a matte white ceramic mug",
   "quality": "high",
-  "size": "2K",
+  "size": "1536x1024",
   "response_format": "url"
 }'
 ```
@@ -379,7 +385,7 @@ Per-image billing is the stable, low-cost channel for `gpt-image-2`, billed by s
 | Parameter | Stable value | Notes |
 |---|---|---|
 | `model` | `gpt-image-2` | Fixed model name |
-| `size` | See the SKU table below | Determines the 1K / 2K / 4K billing tier |
+| `size` | See the SKU table below | Determines the billing tier; `1K` / `2K` / `4K` are SKU tier names only — requests still pass pixel sizes |
 | `response_format` | `url` | Only `url` is guaranteed |
 | `output_format` | `png` | Only `png` is guaranteed |
 | `quality` | `low` / `medium` / `high` / `auto` | Omitted or `auto` is treated as `low` |
