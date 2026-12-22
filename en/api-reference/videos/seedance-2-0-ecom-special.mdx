@@ -1,0 +1,256 @@
+---
+title: "Seedance 2.0 · E-commerce Special"
+description: "Seedance 2.0 E-commerce Special: parameters, examples and billing"
+---
+
+`seedance-2-0-ecom-special` is the **per-request special-price** lane of Seedance 2.0 for e-commerce showcase videos: fixed `720p`, audio included, 5 / 10 / 15 seconds, reference-to-video from product images, scene shots or real-model photos (up to 9), and text-to-video as well.
+
+The recommended tier is **满血9图** (`full 9-image`): it produces the best results and accepts real-person photos, turning product or model photos into showcase videos. Less common tiers have fewer channels and run out sooner.
+
+This is a cut-down model that only exposes the parameters listed on this page. Seedance 2.0 parameters that are not listed here (`1080p` / `4k`, video reference, audio reference, `watermark`, `return_last_frame`, `camera_fixed`, `priority`, `seed`, etc.) are unavailable on this model; passing them has no effect.
+
+For `1080p` / `4k` or the full capability set, use [Doubao Seedance 2.0](/en/api-reference/videos/seedance2) or [Seedance 2.5](/en/api-reference/videos/seedance-2-5).
+
+This page only documents the parameters and examples specific to this model; see [Common Conventions](/en/api-reference/common) for the Base URL, authentication, and the async task pattern.
+
+## Capabilities and limits
+
+| Item | E-commerce Special | Notes |
+| --- | --- | --- |
+| Resolution | `720p` | Fixed; other tiers are rejected |
+| Duration | `5` / `10` / `15` seconds | The 满血9图 tier excludes 5 seconds |
+| Audio track | Included | No toggle parameter |
+| Modes | text-to-video / reference | See `params.mode` |
+| Reference images | Up to 9 | Product, scene and mood images; use the real-model tier when a person appears |
+| Video / audio reference input | Not supported | Images only |
+| Generation count | `1`–`50` | `params.count` multiplies the price |
+| Prompt length | 24400 Unicode code points | Not bytes |
+
+Special-price quota is limited: at peak hours it is often taken by other requests, so you may wait a long time, or the task may fail after waiting. Failures are refunded automatically and are not billed. For tight deadlines or batch production, switch to an official direct-connect model.
+
+## Endpoints
+
+| Operation | Path |
+| --- | --- |
+| Create task | `POST /v1/video/generations` |
+| Query task | `GET /v1/video/generations/{task_id}` |
+
+Video generation is asynchronous: the create call returns a task identifier, then poll the query endpoint until it reaches a terminal state. See [Common Conventions](/en/api-reference/common) for authentication and the async task pattern.
+
+## Parameters
+
+Video parameters live in the top-level `params` object, alongside the top-level `model` and `prompt`. Only `model` and `prompt` are required; the rest have defaults.
+
+| Parameter | Type | Required | Values / range | Description |
+| --- | --- | --- | --- | --- |
+| `model` | string | Yes | `seedance-2-0-ecom-special` | Model name |
+| `prompt` | string | Yes | Up to 24400 Unicode code points | Video description |
+| `params.quality` | string | No | `标准` / `真人模特` / `满血9图`, default `满血9图` | Quality tier; also determines price and available channels |
+| `params.mode` | string | No | `reference` / `text-to-video`, default `reference` | Reference-to-video or text-to-video |
+| `params.aspect_ratio` | string | No | `9:16` / `16:9` / `1:1`, default `9:16` | Aspect ratio; `1:1` is unavailable on the 满血9图 tier |
+| `params.duration` | string | No | `5` / `10` / `15`, default `5` | Duration in seconds; `5` is unavailable on the 满血9图 tier |
+| `params.resolution` | string | No | `720p`, default `720p` | Resolution; fixed value |
+| `params.count` | integer | No | `1`–`50`, default `1` | Number of videos per request |
+| `params.images` | array | No | Up to 9 URLs or Data URLs | Product / scene references for reference mode |
+
+<Accordion title="Image constraints (params.images)">
+- Up to 9 images;
+- Long edge no more than `6000` px, short edge no less than `300` px;
+- Aspect ratio (width : height) `0.4`–`2.5`;
+- Publicly reachable `https://` URLs, or Base64 Data URLs in the form `data:image/png;base64,...`.
+</Accordion>
+
+### Quality tiers
+
+| `params.quality` | Positioning | Channel availability | Allowed ratios / durations |
+| --- | --- | --- | --- |
+| `标准` | Economy tier, lowest cost | Some channels | All ratios, all durations |
+| `真人模特` | Real-model photos allowed on camera | Some channels | All ratios, all durations |
+| `满血9图` | Best results; default tier | Fewer channels, runs out quickly | Excludes `1:1` and `5` seconds |
+
+The tier affects the price; within a tier, the combination of `duration`, `aspect_ratio`, and `mode` also affects the final price. See the console pricing page for the actual unit price.
+
+### Modes and image counts
+
+| `params.mode` | Scenario | Max `params.images` |
+| --- | --- | --- |
+| `text-to-video` | Text only | 0 |
+| `reference` | Product / real-model references (default) | 9 |
+
+`reference` requires at least one image; `text-to-video` must not carry images. Order references as "product subject → scene → mood" and avoid unrelated content.
+
+## Create a task
+
+### Text to video
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "A cat runs across a sunlit lawn, camera tracking, clean composition.",
+    "params": {
+      "aspect_ratio": "9:16",
+      "duration": "10",
+      "mode": "text-to-video",
+      "quality": "满血9图",
+      "resolution": "720p"
+    }
+  }'
+```
+
+### Reference-to-video · product showcase
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "The white insulated bottle from the references rotates slowly on a sunlit table, steam rising, camera pushes in to show the metal finish.",
+    "params": {
+      "aspect_ratio": "9:16",
+      "duration": "10",
+      "mode": "reference",
+      "quality": "满血9图",
+      "resolution": "720p",
+      "images": [
+        "https://your-host.com/product-front.jpg",
+        "https://your-host.com/product-detail.jpg",
+        "https://your-host.com/scene-table.jpg"
+      ]
+    }
+  }'
+```
+
+### Reference-to-video · real model
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "The model in the reference walks naturally down the street wearing this jacket, camera follows, emphasizing the cut and fabric.",
+    "params": {
+      "aspect_ratio": "9:16",
+      "duration": "15",
+      "mode": "reference",
+      "quality": "真人模特",
+      "resolution": "720p",
+      "images": [
+        "https://your-host.com/model.jpg",
+        "https://your-host.com/garment.jpg"
+      ]
+    }
+  }'
+```
+
+### Batch generation
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "The skincare product from the reference rotates slowly against a solid background with flowing light, suitable for an e-commerce hero video.",
+    "params": {
+      "aspect_ratio": "1:1",
+      "duration": "5",
+      "mode": "reference",
+      "quality": "标准",
+      "resolution": "720p",
+      "count": 4,
+      "images": [
+        "https://your-host.com/cosmetic.jpg"
+      ]
+    }
+  }'
+```
+
+`params.count` is the number of videos per request; the total is the unit price × `count`.
+
+### Create response
+
+```json
+{
+  "task_id": "task-1784660000-1",
+  "status": "pending"
+}
+```
+
+Some channels pass the upstream structure through unchanged:
+
+```json
+{
+  "code": 200,
+  "msg": "task created",
+  "data": {
+    "task_id": "task-1784660000-1",
+    "status": "pending",
+    "is_final": false
+  }
+}
+```
+
+Both forms carry `task_id`. A successful create only means the task was queued, not that a video has been produced.
+
+## Query a task
+
+```bash
+curl "$BASE_URL/v1/video/generations/task-1784660000-1" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Typical response:
+
+```json
+{
+  "task_id": "task-1784660000-1",
+  "status": "succeeded",
+  "progress": 100,
+  "video_url": "https://.../output.mp4"
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `status` | `pending` / `running` / `succeeded` / `failed` |
+| `progress` | Percentage; not returned by every channel |
+| `video_url` | Video location after success; usually expires, so archive it promptly |
+| `error` | Failure description |
+
+Polling: start at 5-second intervals and widen to 10–20 seconds; stop once the task is `succeeded` / `failed`.
+
+## Billing and troubleshooting
+
+- Depending on the channel, billing is either per request or per second — check the console pricing page.
+- The combination of `duration`, `aspect_ratio`, `mode`, and `quality` affects the price, and `params.count` multiplies it.
+- Only successful tasks are billed; failed tasks are free and the special-price quota is refunded automatically.
+- Special-price quota is limited per day; once it runs out you need to wait for it to be released.
+
+<Accordion title="Troubleshooting">
+| Symptom | Cause and fix |
+| --- | --- |
+| Invalid parameter | `quality` only accepts `标准` / `真人模特` / `满血9图`, `duration` only 5 / 10 / 15, `aspect_ratio` only 9:16 / 16:9 / 1:1, and the 满血9图 tier rejects `1:1` and `5` seconds |
+| Reference image rejected | Check no more than 9 images, long edge ≤ 6000 px, short edge ≥ 300 px, aspect ratio 0.4–2.5 |
+| Task stuck in `pending` | Tight special-price quota or upstream congestion; retry later or lower `count`, or switch to an official direct-connect model |
+| Unstable likeness | Use the `真人模特` or `满血9图` tier with a clear front-facing, single-subject reference |
+| Video URL fails to open | Result URLs expire; download and archive right after generation |
+</Accordion>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Seedance 2.0 · Anime Drama Special" icon="masks-theater" href="/en/api-reference/videos/seedance-2-0-manju-special">
+    Per-request special lane for anime-drama and short-drama production.
+  </Card>
+  <Card title="Doubao Seedance 2.0" icon="video" href="/en/api-reference/videos/seedance2">
+    Full-capability Seedance 2.0 integration.
+  </Card>
+  <Card title="Common Conventions" icon="scroll" href="/en/api-reference/common">
+    Base URL, authentication, async tasks and error structure.
+  </Card>
+</CardGroup>

@@ -1,0 +1,256 @@
+---
+title: "Seedance 2.0 · 电商特价"
+description: "Seedance 2.0 电商特价模型的参数、示例与计费"
+---
+
+`seedance-2-0-ecom-special` 是 Seedance 2.0 面向电商展示视频的 **按次特价**通道：固定 `720p`、含音轨，5 / 10 / 15 秒可选，可用商品图、场景图或真人模特照（最多 9 张）做参考生，也可纯文字生成视频。
+
+主推 **满血9图** 档：该档效果最好，支持真人照片，用商品图或真人模特照生成商品展示视频；档位越靠前渠道越少、越容易被抢空。
+
+该模型是裁剪版，只开放本页列出的参数。本页未列出的 Seedance 2.0 官方参数（`1080p` / `4k`、视频参考、音频参考、`watermark`、`return_last_frame`、`camera_fixed`、`priority`、`seed` 等）在本模型上不可用，传入也不会生效。
+
+需要 `1080p` / `4k` 或完整能力时，请使用 [Doubao Seedance 2.0](/api-reference/videos/seedance2) 或 [Seedance 2.5](/api-reference/videos/seedance-2-5)。
+
+本页只说明该模型的参数与示例；Base URL、鉴权与异步任务范式见 [通用约定](/api-reference/common)。
+
+## 能力与限制
+
+| 能力项 | 电商特价 | 说明 |
+| --- | --- | --- |
+| 分辨率 | `720p` | 固定值，不接受其他档位 |
+| 时长 | `5` / `10` / `15` 秒 | 满血9图档不含 5 秒 |
+| 音轨 | 含音轨 | 无需开关参数 |
+| 生成模式 | 文生视频 / 参考生 | 见参数 `params.mode` |
+| 参考图数量 | 最多 9 张 | 商品图、场景、氛围图；真人出镜请用真人模特档 |
+| 视频 / 音频参考输入 | 不支持 | 仅接受图片输入 |
+| 生成数量 | `1`–`50` | `params.count` 成倍计价 |
+| 提示词长度 | 24400 Unicode 码点 | 非字节数 |
+
+特价额度有限：高峰期常被抢占，可能出现长时间排队，或等待后提示失败，失败会自动退回、不计费。赶工期、批量出片请改用官方直连模型。
+
+## 接口
+
+| 操作 | 路径 |
+| --- | --- |
+| 创建任务 | `POST /v1/video/generations` |
+| 查询任务 | `GET /v1/video/generations/{task_id}` |
+
+视频生成是异步任务：创建成功后返回任务标识，再用查询接口轮询到终态。鉴权与异步任务范式见 [通用约定](/api-reference/common)。
+
+## 参数
+
+视频参数统一放在请求体的 `params` 对象里，`model` 与 `prompt` 位于顶层。只有 `model` 和 `prompt` 必填，其余参数均有默认值。
+
+| 参数 | 类型 | 必填 | 取值 / 范围 | 说明 |
+| --- | --- | --- | --- | --- |
+| `model` | string | 是 | `seedance-2-0-ecom-special` | 模型名 |
+| `prompt` | string | 是 | 最多 24400 Unicode 码点 | 视频内容描述 |
+| `params.quality` | string | 否 | `标准` / `真人模特` / `满血9图`，默认 `满血9图` | 质量档位，同时决定价格与支持渠道 |
+| `params.mode` | string | 否 | `reference` / `text-to-video`，默认 `reference` | 参考生 / 文生视频 |
+| `params.aspect_ratio` | string | 否 | `9:16` / `16:9` / `1:1`，默认 `9:16` | 视频比例；满血9图档不支持 `1:1` |
+| `params.duration` | string | 否 | `5` / `10` / `15`，默认 `5` | 视频时长（秒）；满血9图档不含 `5` |
+| `params.resolution` | string | 否 | `720p`，默认 `720p` | 清晰度，固定值 |
+| `params.count` | integer | 否 | `1`–`50`，默认 `1` | 一次生成的视频数量 |
+| `params.images` | array | 否 | 最多 9 个 URL 或 Data URL | 参考生用的商品图 / 场景图 |
+
+<Accordion title="图片素材边界（params.images）">
+- 数量最多 9 张；
+- 长边不超过 `6000` 像素，短边不少于 `300` 像素；
+- 宽高比（宽 : 高）`0.4`–`2.5`；
+- 支持公网可访问的 `https://` URL，或 `data:image/png;base64,...` 形式的 Base64 Data URL。
+</Accordion>
+
+### 质量档位
+
+| `params.quality` | 定位 | 渠道情况 | 可用比例 / 时长 |
+| --- | --- | --- | --- |
+| `标准` | 经济档，成本最低 | 部分渠道支持 | 全部比例、全部时长 |
+| `真人模特` | 支持真人模特图出镜 | 部分渠道支持 | 全部比例、全部时长 |
+| `满血9图` | 效果最好，默认档 | 渠道较少，易被抢空 | 不含 `1:1`，不含 `5` 秒 |
+
+档位会影响价格；同一档位下 `duration`、`aspect_ratio`、`mode` 的组合也会影响最终价格，实际单价以控制台价格为准。
+
+### 生成模式与参考图数量
+
+| `params.mode` | 场景 | `params.images` 上限 |
+| --- | --- | --- |
+| `text-to-video` | 纯文字生成 | 0 |
+| `reference` | 上传商品图 / 真人模特图做参考（默认） | 9 |
+
+`reference` 至少 1 张图片，`text-to-video` 不应携带图片。图片建议按「商品主体 → 场景 → 氛围」组织，避免混入无关内容。
+
+## 创建任务
+
+### 文生视频
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "一只猫在草地上奔跑，阳光明亮，镜头跟拍，画面干净。",
+    "params": {
+      "aspect_ratio": "9:16",
+      "duration": "10",
+      "mode": "text-to-video",
+      "quality": "满血9图",
+      "resolution": "720p"
+    }
+  }'
+```
+
+### 参考生·商品展示
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "参考图中的白色保温杯在晨光桌面缓慢旋转，水汽升腾，镜头推近，突出金属质感。",
+    "params": {
+      "aspect_ratio": "9:16",
+      "duration": "10",
+      "mode": "reference",
+      "quality": "满血9图",
+      "resolution": "720p",
+      "images": [
+        "https://your-host.com/product-front.jpg",
+        "https://your-host.com/product-detail.jpg",
+        "https://your-host.com/scene-table.jpg"
+      ]
+    }
+  }'
+```
+
+### 参考生·真人模特
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "参考图中的模特在街边穿着这件外套自然行走，镜头跟随，突出服装版型与面料。",
+    "params": {
+      "aspect_ratio": "9:16",
+      "duration": "15",
+      "mode": "reference",
+      "quality": "真人模特",
+      "resolution": "720p",
+      "images": [
+        "https://your-host.com/model.jpg",
+        "https://your-host.com/garment.jpg"
+      ]
+    }
+  }'
+```
+
+### 批量生成
+
+```bash
+curl -X POST "$BASE_URL/v1/video/generations" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2-0-ecom-special",
+    "prompt": "参考图中的护肤品在纯色背景上缓慢旋转，光影流动，适合电商主图视频。",
+    "params": {
+      "aspect_ratio": "1:1",
+      "duration": "5",
+      "mode": "reference",
+      "quality": "标准",
+      "resolution": "720p",
+      "count": 4,
+      "images": [
+        "https://your-host.com/cosmetic.jpg"
+      ]
+    }
+  }'
+```
+
+`params.count` 为一次生成的视频数量，总价按单条价格 × `count` 计算。
+
+### 提交响应
+
+```json
+{
+  "task_id": "task-1784660000-1",
+  "status": "pending"
+}
+```
+
+部分渠道会原样透传上游结构：
+
+```json
+{
+  "code": 200,
+  "msg": "任务创建成功",
+  "data": {
+    "task_id": "task-1784660000-1",
+    "status": "pending",
+    "is_final": false
+  }
+}
+```
+
+两种形态都能取到 `task_id`。创建成功只代表任务入队，不代表已经出片。
+
+## 查询任务
+
+```bash
+curl "$BASE_URL/v1/video/generations/task-1784660000-1" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+典型响应：
+
+```json
+{
+  "task_id": "task-1784660000-1",
+  "status": "succeeded",
+  "progress": 100,
+  "video_url": "https://.../output.mp4"
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `status` | `pending` / `running` / `succeeded` / `failed` |
+| `progress` | 进度百分比，部分渠道不返回 |
+| `video_url` | 成功后返回的视频地址，通常有有效期，建议及时转存 |
+| `error` | 失败时的错误说明 |
+
+轮询建议：间隔 5 秒起，逐步放宽到 10–20 秒；任务进入 `succeeded` / `failed` 后停止。
+
+## 计费与常见问题
+
+- 按渠道不同，可能按次计数，也可能按秒计数，以控制台价格页为准。
+- `duration`、`aspect_ratio`、`mode`、`quality` 的组合会影响价格，`params.count` 再按数量成倍。
+- 只对成功出片的任务计费；失败任务不计费，特价额度会自动退回。
+- 特价通道额度每日有限，抢空后需要等待额度释放。
+
+<Accordion title="常见问题与排查">
+| 现象 | 原因与处理 |
+| --- | --- |
+| 返回参数不合法 | `quality` 只接受 `标准` / `真人模特` / `满血9图`，`duration` 只接受 5 / 10 / 15，`aspect_ratio` 只能是 9:16 / 16:9 / 1:1，且满血9图档不支持 `1:1` 与 `5` 秒 |
+| 参考图被拒绝 | 检查数量不超过 9 张、长边 ≤ 6000 像素、短边 ≥ 300 像素、宽高比 0.4–2.5 |
+| 任务长时间 `pending` | 特价额度紧张或上游拥挤，稍后重试或降低 `count`；赶工期改用官方直连 |
+| 真人形象不稳定 | 选用 `真人模特` 或 `满血9图` 档，参考图用清晰正脸、单一主体 |
+| 视频地址打不开 | 结果地址有有效期，出片后尽快下载转存 |
+</Accordion>
+
+## 相关内容
+
+<CardGroup cols={2}>
+  <Card title="Seedance 2.0 · 漫剧特价" icon="masks-theater" href="/api-reference/videos/seedance-2-0-manju-special">
+    按次特价通道，面向漫剧、短剧场景。
+  </Card>
+  <Card title="Doubao Seedance 2.0" icon="video" href="/api-reference/videos/seedance2">
+    官方完整能力的 Seedance 2.0 接入。
+  </Card>
+  <Card title="通用约定" icon="scroll" href="/api-reference/common">
+    Base URL、鉴权、异步任务与错误结构。
+  </Card>
+</CardGroup>
