@@ -19,15 +19,14 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
 
 | Model | Notes |
 |---|---|
-| `speech-2.8-hd` | Recommended default, high-fidelity audio |
-| `speech-2.8-turbo` | Low latency, fast synthesis |
-| `speech-2.6-hd` | Previous-generation high-fidelity model |
+| `speech-2.6-hd` | Recommended default, high-fidelity audio |
+| `speech-2.6-turbo` | Low latency, fast synthesis |
 
 ## Request Parameters
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `model` | string | Yes | Model name, e.g. `speech-2.8-hd` |
+| `model` | string | Yes | Model name, e.g. `speech-2.6-hd` |
 | `text` | string | Yes | Text to synthesize |
 | `voice_id` | string | Yes | Voice ID, or a built-in platform alias |
 | `output_format` | string | No | `hex` (default) or `url`; non-streaming only, `url` validity follows the official return |
@@ -79,8 +78,10 @@ curl -X POST "https://www.gregapi.com/minimaxi/v1/t2a_v2" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "speech-2.8-hd",
+    "model": "speech-2.6-hd",
     "text": "Welcome to GregAPI",
+    "voice_id": "female-chengshu",
+    "emotion": "calm",
     "output_format": "hex"
   }' \
   --output minimax-tts.mp3
@@ -97,8 +98,10 @@ curl -X POST "https://www.gregapi.com/minimaxi/v1/t2a_async_v2" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "speech-2.8-hd",
-    "text": "hello"
+    "model": "speech-2.6-hd",
+    "text": "hello",
+    "voice_id": "male-qn-qingse",
+    "output_format": "url"
   }'
 ```
 

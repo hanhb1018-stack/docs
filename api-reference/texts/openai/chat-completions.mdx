@@ -13,20 +13,25 @@ curl -X POST "https://www.gregapi.com/v1/chat/completions" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gt-5.6-sol-mini",
+    "model": "gt-5.6-sol",
     "messages": [
       {"role": "system", "content": "你是 GregAPI 的产品助理。"},
       {"role": "user", "content": "用三句话介绍 GregAPI。"}
     ],
-    "temperature": 0.7
+    "max_completion_tokens": 1024,
+    "reasoning_effort": "medium"
   }'
 ```
 
 ## 常见用法
 
-- **流式输出**：在请求体中设置 `stream: true`。cURL 请添加 `-N` 选项，Python 端可组合 `requests.post(..., stream=True)` 逐行读取。
-- **函数调用**：通过 `tools` 与 `tool_choice` 描述可调用的函数，后续在响应中解析 `tool_calls` 并执行业务逻辑。
-- **JSON 约束**：配合 `response_format` 设置为 `{"type": "json_schema"}`，可让模型严格返回结构化数据。
+- **流式输出**：在请求体中设置 `stream: true`，需要用量统计时再带上 `stream_options: {"include_usage": true}`。cURL 请添加 `-N` 选项，Python 端可组合 `requests.post(..., stream=True)` 逐行读取。
+- **输出上限**：用 `max_completion_tokens` 控制总输出（含推理 token）。`max_tokens` 已废弃，推理模型传入会被拒绝。
+- **推理强度**：`reasoning_effort` 按模型支持程度取 `none` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max`，档位越高越慢、越贵。
+- **函数调用**：通过 `tools` 与 `tool_choice` 描述可调用的函数，后续在响应中解析 `tool_calls` 并执行业务逻辑；`functions` / `function_call` 是旧写法，建议改用 `tools` / `tool_choice`。
+- **JSON 约束**：`response_format` 设为 `{"type": "json_schema", "json_schema": {"name": "...", "schema": {...}, "strict": true}}`，或简化为 `{"type": "json_object"}`，可让模型严格返回结构化数据。
+
+新推理模型不接受 `temperature` / `top_p` / `n` 等采样参数，传入会直接报错；需要稳定输出请改用 `reasoning_effort` 与 `seed`。
 
 GregAPI 会自动对齐常见兼容接口中的差异字段，减少模型切换带来的适配成本。
 

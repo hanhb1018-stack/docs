@@ -16,18 +16,19 @@ openapi: "openapi/llm.yaml POST /v1beta/models/{model}:generateContent"
 ## 快速开始
 
 ```bash
-curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent" \
+curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.7-flash:generateContent" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "contents": [{"parts": [{"text": "你好"}]}]
+    "contents": [{"parts": [{"text": "你好"}]}],
+    "generationConfig": {"maxOutputTokens": 1024}
   }'
 ```
 
 ## 流式输出
 
 ```bash
-curl -N "https://www.gregapi.com/v1beta/models/gm-3.8-flash:streamGenerateContent?alt=sse" \
+curl -N "https://www.gregapi.com/v1beta/models/gm-3.7-flash:streamGenerateContent?alt=sse" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -42,7 +43,7 @@ curl -N "https://www.gregapi.com/v1beta/models/gm-3.8-flash:streamGenerateConten
 ### 音频理解
 
 ```bash
-curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent" \
+curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.7-flash:generateContent" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -55,7 +56,7 @@ curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent
   }'
 ```
 
-图片同理使用 `inline_data`，`mime_type` 为 `image/png`、`image/jpeg` 等。`gm-3.8-pro-preview-file` 模型支持通过 URL 直接分析视频文件，详细用法请参阅视频分析文档。
+图片同理使用 `inline_data`，`mime_type` 为 `image/png`、`image/jpeg` 等。`gm-3.1-pro-preview` 模型支持通过 URL 直接分析视频文件，详细用法请参阅视频分析文档。
 
 ## 思考模式（Reasoning）
 
@@ -66,7 +67,7 @@ GM 3 系列使用 `thinkingLevel`：
 ```json
 {
   "generationConfig": {
-    "thinkingConfig": {"thinkingLevel": "high"}
+    "thinkingConfig": {"thinkingLevel": "HIGH"}
   }
 }
 ```
@@ -81,16 +82,30 @@ GM 2.5 系列使用 `thinkingBudget`：
 }
 ```
 
+`thinkingLevel` 取官方枚举 `MINIMAL`（仅 Flash 系列）/ `LOW` / `MEDIUM` / `HIGH` / `XHIGH`，需大写；`thinkingBudget` 与 `thinkingLevel` 不能同时传，混用或对 3 系列传 `thinkingBudget` 会被上游拒绝。
+
 ## 生成参数
+
+生成参数必须放在 `generationConfig` 内，字段名为官方驼峰写法：
 
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `temperature` | 随机性，0-2 | 1.0 |
-| `max_tokens` | 最大输出 token 数 | 模型默认 |
-| `top_p` | 核采样概率 | 0.95 |
-| `stop` | 停止序列 | - |
+| `generationConfig.temperature` | 随机性，0-2 | 1.0 |
+| `generationConfig.maxOutputTokens` | 最大输出 token 数 | 模型输出上限 |
+| `generationConfig.topP` | 核采样概率 | 0.95 |
+| `generationConfig.topK` | Top-K 采样 | 40 |
+| `generationConfig.stopSequences` | 停止序列，字符串数组 | 空 |
 
-GM 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降。
+不要把 `max_tokens` / `top_p` / `stop` / `system` 这类对话接口字段写进 `generateContent`，它们会被判为未知参数；顶层也放不下 `imageConfig`、`responseModalities`、`responseMimeType`，这些都必须写在 `generationConfig` 里。GM 3 系列会忽略 `temperature` / `topP` / `topK`，保持默认 1.0 即可，调低数值不会增强推理。
+
+系统指令使用 `systemInstruction`，而不是 `system` 角色或顶层 `system` 字段：
+
+```json
+{
+  "systemInstruction": {"parts": [{"text": "你是一个简洁的中文助理。"}]},
+  "contents": [{"role": "user", "parts": [{"text": "你好"}]}]
+}
+```
 
 ## 请求示例（Python）
 
@@ -98,7 +113,7 @@ GM 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降�
 import requests
 
 resp = requests.post(
-    "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent",
+    "https://www.gregapi.com/v1beta/models/gm-3.7-flash:generateContent",
     headers={"Authorization": "Bearer YOUR_TOKEN"},
     json={"contents": [{"parts": [{"text": "你好"}]}]},
 )

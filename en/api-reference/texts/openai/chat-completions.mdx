@@ -13,20 +13,25 @@ curl -X POST "https://www.gregapi.com/v1/chat/completions" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gt-5.6-sol-mini",
+    "model": "gt-5.6-sol",
     "messages": [
       {"role": "system", "content": "You are the GregAPI product assistant."},
       {"role": "user", "content": "Introduce GregAPI in three sentences."}
     ],
-    "temperature": 0.7
+    "max_completion_tokens": 1024,
+    "reasoning_effort": "medium"
   }'
 ```
 
 ## Common usage
 
-- **Streaming**: set `stream: true` in the request body. Add `-N` for cURL, or use `requests.post(..., stream=True)` in Python to read line by line.
-- **Function calling**: describe callable functions via `tools` and `tool_choice`, then parse `tool_calls` in the response and run your business logic.
-- **JSON constraint**: set `response_format` to `{"type": "json_schema"}` to have the model return structured data strictly.
+- **Streaming**: set `stream: true` in the request body, and add `stream_options: {"include_usage": true}` when you need usage statistics. Add `-N` for cURL, or use `requests.post(..., stream=True)` in Python to read line by line.
+- **Output limit**: use `max_completion_tokens` to cap total output (including reasoning tokens). `max_tokens` is deprecated and rejected by reasoning models.
+- **Reasoning effort**: `reasoning_effort` accepts `none` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max` depending on the model; higher tiers are slower and more expensive.
+- **Function calling**: describe callable functions via `tools` and `tool_choice`, then parse `tool_calls` in the response and run your business logic. `functions` / `function_call` are legacy names; prefer `tools` / `tool_choice`.
+- **JSON constraint**: set `response_format` to `{"type": "json_schema", "json_schema": {"name": "...", "schema": {...}, "strict": true}}`, or the simpler `{"type": "json_object"}`, to have the model return structured data strictly.
+
+Newer reasoning models reject sampling parameters such as `temperature` / `top_p` / `n`; use `reasoning_effort` and `seed` instead when you need stable output.
 
 GregAPI automatically aligns differences across common compatible interfaces, reducing adaptation cost when switching models.
 

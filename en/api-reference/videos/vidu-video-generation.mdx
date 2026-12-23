@@ -60,7 +60,7 @@ curl -X POST "$BASE_URL/vidu/ent/v2/text2video" \
     "audio": true,
     "duration": 5,
     "resolution": "720p",
-    "style": "general",
+    "aspect_ratio": "16:9",
     "off_peak": false
   }'
 ```
@@ -68,7 +68,8 @@ curl -X POST "$BASE_URL/vidu/ent/v2/text2video" \
 Mode-specific parameters:
 
 - `prompt` (required): prompt, up to 2000 characters
-- `style`: `general` (general) or `anime` (anime)
+- `aspect_ratio`: aspect ratio, default `16:9`
+- `style`: `general` / `anime`; supported only by older models such as `vidu2.0` and `vidu1.5`, not the q3 series
 - `audio`: whether video and audio are generated together (q3 series only)
 
 ### Image-to-video
@@ -99,7 +100,7 @@ curl -X POST "$BASE_URL/vidu/ent/v2/start-end2video" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "viduq2-pro",
+    "model": "viduq3-pro",
     "images": [
       "https://your.cdn.com/start.png",
       "https://your.cdn.com/end.png"

@@ -56,7 +56,7 @@ See "Example: with audition audio" below and pass the `file_id` from the previou
 | `clone_prompt.prompt_audio` | string | No | `file_id` of a sample audio (uploaded with `purpose=prompt_audio`) |
 | `clone_prompt.prompt_text` | string | No | Text corresponding to the sample audio |
 | `text` | string | No | Audition text (official limit ≤ 1000 characters) |
-| `model` | string | Conditional | Required when `text` is provided; the TTS model for audition, e.g. `speech-2.8-hd`, `speech-2.8-turbo` |
+| `model` | string | Conditional | Required when `text` is provided; the TTS model for audition, e.g. `speech-2.6-hd`, `speech-2.6-turbo` |
 | `language_boost` | string | No | Minor-language / dialect boost, e.g. `Chinese`, `English`, `auto` |
 | `need_noise_reduction` | boolean | No | Enable noise reduction |
 | `need_volume_normalization` | boolean | No | Enable volume normalization |
@@ -81,7 +81,7 @@ curl -X POST "https://www.gregapi.com/minimaxi/v1/voice_clone" \
     "file_id": 1234567890,
     "voice_id": "MiniMax001",
     "text": "Artificial intelligence has been developing rapidly in recent years...",
-    "model": "speech-2.8-hd",
+    "model": "speech-2.6-hd",
     "need_noise_reduction": true,
     "need_volume_normalization": true
   }'

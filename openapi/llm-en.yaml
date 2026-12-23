@@ -23,7 +23,8 @@ paths:
 
           - **Streaming**: set `stream: true` in the body; add `-N` for cURL or use `requests.post(..., stream=True)` in Python.
           - **Function calling**: declare callable functions via `tools` and `tool_choice`, then parse `tool_calls` in the response.
-          - **JSON mode**: use `response_format: {"type": "json_schema"}` for strict structured output.
+          - **JSON mode**: set `response_format` to `{"type": "json_schema", "json_schema": {"name": "...", "schema": {...}, "strict": true}}`, or the simpler `{"type": "json_object"}`.
+          - **Output and reasoning**: use `max_completion_tokens` to cap total output (including reasoning tokens) and `reasoning_effort` for reasoning strength; `max_tokens` is deprecated and newer reasoning models reject `temperature` / `top_p`.
 
           GregAPI automatically aligns field differences across common compatible interfaces, reducing migration cost when switching models.
 
@@ -65,7 +66,14 @@ paths:
                         type: string
                 temperature:
                   type: number
-                  description: Sampling temperature, default 1
+                  description: Sampling temperature, default 1; not supported by newer reasoning models
+                max_completion_tokens:
+                  type: integer
+                  description: Maximum output tokens including reasoning tokens, replaces deprecated max_tokens
+                reasoning_effort:
+                  type: string
+                  enum: [none, minimal, low, medium, high, xhigh, max]
+                  description: Reasoning strength, trimmed per model
                 stream:
                   type: boolean
                   description: Whether to stream output
@@ -76,15 +84,16 @@ paths:
                   type: string
                 response_format:
                   type: object
-                  description: Output format, e.g. JSON Schema (json_schema)
+                  description: Output format, e.g. json_schema or json_object
             example:
-              model: gt-5.6-sol-mini
+              model: gt-5.6-sol
               messages:
                 - role: system
                   content: You are GregAPI's product assistant.
                 - role: user
                   content: Introduce GregAPI in three sentences.
-              temperature: 0.7
+              max_completion_tokens: 1024
+              reasoning_effort: medium
       responses:
         '200':
           description: Successful chat completion response
@@ -101,8 +110,9 @@ paths:
 
           ## Tips
 
-          - `input` may be a string or a composite array; use an array to mix text, images, and file references.
-          - `response_format` supports `json_schema`, `text`, and other options.
+          - `input` may be a string or a composite array; use an array to mix text, images, and file references. Content block types are `input_text` / `input_image`.
+          - Structured output lives in `text.format`, where `json_schema` is flat (`type`, `name`, `schema`, `strict`); this endpoint has no `response_format`.
+          - Use `max_output_tokens` for the output limit and `reasoning.effort` for reasoning strength; this endpoint has no `max_tokens`.
           - For tool calling, declare functions in `tools`; results appear in `output` under `tool_calls`.
       requestBody:
         required: true
@@ -118,10 +128,19 @@ paths:
                   description: Model name
                 input:
                   type: array
-                  description: Input messages, a string or composite array
-                response_format:
+                  description: Input messages, a string or composite array; content block types are input_text / input_image
+                instructions:
+                  type: string
+                  description: System-level instructions, equivalent to the system message in chat
+                max_output_tokens:
+                  type: integer
+                  description: Maximum output tokens
+                reasoning:
                   type: object
-                  description: Output format
+                  description: Reasoning config, effort accepts medium and other levels
+                text:
+                  type: object
+                  description: Text output config; structured output goes in text.format
                 stream:
                   type: boolean
                   description: Whether to stream output
@@ -130,13 +149,30 @@ paths:
                   description: Optional tool declarations
             example:
               model: gt-5.6-sol
+              instructions: Answer in English and return bullet points only.
               input:
                 - role: user
                   content:
-                    - type: text
+                    - type: input_text
                       text: Summarize the attachment.
-              response_format:
-                type: json_schema
+              max_output_tokens: 1024
+              reasoning:
+                effort: medium
+              text:
+                format:
+                  type: json_schema
+                  name: summary
+                  schema:
+                    type: object
+                    properties:
+                      points:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - points
+                    additionalProperties: false
+                  strict: true
       responses:
         '200':
           description: Successful structured response
@@ -188,7 +224,10 @@ paths:
                   description: Model name
                 max_tokens:
                   type: integer
-                  description: Maximum output tokens
+                  description: Maximum output tokens (required)
+                system:
+                  type: string
+                  description: System prompt, separate from messages
                 messages:
                   type: array
                   description: Conversation messages
@@ -203,6 +242,7 @@ paths:
             example:
               model: cl-fable-5
               max_tokens: 1024
+              system: You are a concise assistant. Keep answers under two sentences.
               messages:
                 - role: user
                   content: Hello, please introduce yourself in one sentence.
@@ -225,26 +265,28 @@ paths:
 
           ## Reasoning
 
-          - GM 3 uses `generationConfig.thinkingConfig.thinkingLevel` (e.g. `high`).
+          - GM 3 uses `generationConfig.thinkingConfig.thinkingLevel` (`MINIMAL` / `LOW` / `MEDIUM` / `HIGH` / `XHIGH`).
           - GM 2.5 uses `generationConfig.thinkingConfig.thinkingBudget` (e.g. `8192`).
 
           ## Generation parameters
 
+          Generation parameters must be nested in `generationConfig` with the official camelCase names:
+
           | Parameter | Description | Default |
           | --- | --- | --- |
-          | `temperature` | Randomness, 0-2 | 1.0 |
-          | `max_tokens` | Maximum output tokens | model default |
-          | `top_p` | Nucleus sampling probability | 0.95 |
-          | `stop` | Stop sequence | - |
+          | `generationConfig.temperature` | Randomness, 0-2 | 1.0 |
+          | `generationConfig.maxOutputTokens` | Maximum output tokens | model output limit |
+          | `generationConfig.topP` | Nucleus sampling probability | 0.95 |
+          | `generationConfig.stopSequences` | Stop sequences, string array | empty |
 
-          For GM 3, keep `temperature` at 1.0; a lower value may degrade reasoning.
+          Do not put `max_tokens` / `top_p` / `stop` / `system` into `generateContent`; GM 3 ignores `temperature` / `topP` / `topK`. Use `systemInstruction` for system prompts.
       parameters:
         - name: model
           in: path
           required: true
           schema:
             type: string
-            example: gm-3.8-flash
+            example: gm-3.7-flash
           description: Model name
       requestBody:
         required: true
@@ -272,6 +314,8 @@ paths:
               contents:
                 - parts:
                     - text: Hello
+              generationConfig:
+                maxOutputTokens: 1024
       responses:
         '200':
           description: Successful generation response

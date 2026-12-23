@@ -115,7 +115,8 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   "model": "doubao-seedream-5.0-pro",
   "prompt": "A cute panda eating bamboo in a bamboo forest, with dappled sunlight through the leaves",
   "size": "2K",
-  "response_format": "url"
+  "response_format": "url",
+  "watermark": false
 }'
 ```
 
@@ -136,7 +137,8 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
     "data:image/jpeg;base64,<full JPEG image Base64>"
   ],
   "size": "2K",
-  "response_format": "b64_json"
+  "response_format": "b64_json",
+  "watermark": false
 }'
 ```
 

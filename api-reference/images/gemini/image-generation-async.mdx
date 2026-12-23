@@ -46,7 +46,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations/async" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gm-3.8-pro-image",
+  "model": "gm-3-pro-image",
   "prompt": "A futuristic cityscape at sunset with flying cars",
   "n": 1,
   "size": "1024x1024",
@@ -64,7 +64,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations/async" \
   "created_at": 1700000000,
   "status": "pending",
   "progress": 0,
-  "model": "gm-3.8-pro-image",
+  "model": "gm-3-pro-image",
   "prompt": "A futuristic cityscape at sunset with flying cars"
 }
 ```
@@ -90,7 +90,7 @@ curl -X GET "https://www.gregapi.com/v1/images/generations/image_01KCRVET35FAVZM
   "progress": 100,
   "completed_at": 1700000066,
   "expires_at": 1700086466,
-  "model": "gm-3.8-pro-image",
+  "model": "gm-3-pro-image",
   "data": [
     { "url": "https://example.com/signed-url.png" }
   ]
@@ -151,7 +151,7 @@ no-image 已计费失败响应（额外返回 usage）：
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gm-3.8-pro-image" \
+  -F "model=gm-3-pro-image" \
   -F "prompt=将这张图片转换为油画风格" \
   -F "response_format=url" \
   -F "image=@/path/to/image.png"
@@ -162,7 +162,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gm-3.8-pro-image" \
+  -F "model=gm-3-pro-image" \
   -F "prompt=将这张图转换为油画风格（URL 参考图）" \
   -F "response_format=url" \
   -F "image_urls[]=https://example.com/base.png" \

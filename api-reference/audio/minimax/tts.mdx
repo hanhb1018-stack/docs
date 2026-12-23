@@ -19,15 +19,14 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
 | 模型 | 说明 |
 |---|---|
-| `speech-2.8-hd` | 推荐默认，高保真音频 |
-| `speech-2.8-turbo` | 低延迟快速合成 |
-| `speech-2.6-hd` | 上一代高保真模型 |
+| `speech-2.6-hd` | 推荐默认，高保真音频 |
+| `speech-2.6-turbo` | 低延迟快速合成 |
 
 ## 请求参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `model` | string | 是 | 模型名，如 `speech-2.8-hd` |
+| `model` | string | 是 | 模型名，如 `speech-2.6-hd` |
 | `text` | string | 是 | 待合成文本 |
 | `voice_id` | string | 是 | 音色 ID，或平台内置别名 |
 | `output_format` | string | 否 | `hex`（默认）或 `url`；仅非流式生效，`url` 有效期以官方返回为准 |
@@ -79,8 +78,10 @@ curl -X POST "https://www.gregapi.com/minimaxi/v1/t2a_v2" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "speech-2.8-hd",
+    "model": "speech-2.6-hd",
     "text": "欢迎使用 GregAPI",
+    "voice_id": "female-chengshu",
+    "emotion": "calm",
     "output_format": "hex"
   }' \
   --output minimax-tts.mp3
@@ -97,8 +98,10 @@ curl -X POST "https://www.gregapi.com/minimaxi/v1/t2a_async_v2" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "speech-2.8-hd",
-    "text": "hello"
+    "model": "speech-2.6-hd",
+    "text": "hello",
+    "voice_id": "male-qn-qingse",
+    "output_format": "url"
   }'
 ```
 

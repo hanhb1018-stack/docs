@@ -60,7 +60,7 @@ curl -X POST "$BASE_URL/vidu/ent/v2/text2video" \
     "audio": true,
     "duration": 5,
     "resolution": "720p",
-    "style": "general",
+    "aspect_ratio": "16:9",
     "off_peak": false
   }'
 ```
@@ -68,7 +68,8 @@ curl -X POST "$BASE_URL/vidu/ent/v2/text2video" \
 专属参数：
 
 - `prompt`（必填）：提示词，最长 2000 字符
-- `style`：风格，`general`（通用）或 `anime`（动漫）
+- `aspect_ratio`：画幅比例，默认 `16:9`
+- `style`：风格，`general` / `anime`，仅部分老模型（如 `vidu2.0`、`vidu1.5`）支持，q3 系列不传
 - `audio`：是否音画同出（仅 q3 系列支持）
 
 ### 图生视频
@@ -99,7 +100,7 @@ curl -X POST "$BASE_URL/vidu/ent/v2/start-end2video" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "viduq2-pro",
+    "model": "viduq3-pro",
     "images": [
       "https://your.cdn.com/start.png",
       "https://your.cdn.com/end.png"

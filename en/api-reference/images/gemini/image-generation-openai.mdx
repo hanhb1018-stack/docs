@@ -11,10 +11,10 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
 
 | Model | Max resolution |
 |---|---|
-| `gm-3.8-flash-image` | 1K only |
-| `gm-3.8-pro-image` | 1K / 2K / 4K |
-| `gm-3.9-flash-image` | 512 / 1K / 2K / 4K |
-| `gm-banana-2.1` | 1K / 2K / 4K |
+| `gm-2.5-flash-image` | 1K only |
+| `gm-3-pro-image` | 1K / 2K / 4K |
+| `gm-3.1-flash-image` | 512 / 1K / 2K / 4K |
+| `gm-nano-banana-2.1` | 1K / 2K / 4K |
 
 ## Text-to-image `/v1/images/generations`
 
@@ -28,7 +28,7 @@ A minimal request only needs `model` and `prompt`; everything else is optional: 
 
 | Parameter | Type | Required | Default | Values | Description |
 |---|---|---|---|---|---|
-| `model` | string | Yes | - | Model name | `gm-3.8-flash-image`, `gm-3.8-pro-image`, `gm-3.9-flash-image`, `gm-banana-2.1` |
+| `model` | string | Yes | - | Model name | `gm-2.5-flash-image`, `gm-3-pro-image`, `gm-3.1-flash-image`, `gm-nano-banana-2.1` |
 | `prompt` | string | Yes | - | - | Image description text |
 | `n` | integer | No | 1 | 1 only | Number of images |
 | `size` | string | No | auto | `512` / `1K` / `2K` / `4K` or `widthxheight` | Resolution; tier format (recommended) or numeric format (legacy) |
@@ -41,7 +41,7 @@ Aspect ratio values:
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gm-3.9-flash-image` and `gm-banana-2.1` additionally support `1:4`, `4:1`, `1:8`, `8:1`, `9:21`.
+`gm-3.1-flash-image` and `gm-nano-banana-2.1` additionally support `1:4`, `4:1`, `1:8`, `8:1`, `9:21`.
 
 ### Example
 
@@ -50,7 +50,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gm-3.8-pro-image",
+  "model": "gm-3-pro-image",
   "prompt": "A futuristic cityscape at sunset with flying cars",
   "size": "2K",
   "aspect_ratio": "16:9",
@@ -146,7 +146,7 @@ Use `image` (local file) or `image_urls[]` (public URL) for the base image; the 
 
 - The first `image_urls[]` serves as the base image, the rest are references; up to 14 total.
 - Only public HTTP/HTTPS image URLs are supported; localhost and private IPs are not.
-- Without `size`, it is inferred from the base image (for `gm-3.8-pro-image` only).
+- Without `size`, it is inferred from the base image (for `gm-3-pro-image` only).
 - An explicit `aspect_ratio` takes precedence when provided.
 
 ### Example
@@ -154,7 +154,7 @@ Use `image` (local file) or `image_urls[]` (public URL) for the base image; the 
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gm-3.8-pro-image" \
+  -F "model=gm-3-pro-image" \
   -F "prompt=Convert this image to oil-painting style" \
   -F "response_format=url" \
   -F "image=@/path/to/base.png"

@@ -17,10 +17,10 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
 
 | Model | Max resolution |
 |---|---|
-| `gm-3.8-flash-image` | 1K only |
-| `gm-3.8-pro-image` | 1K / 2K / 4K |
-| `gm-3.9-flash-image` | 512 / 1K / 2K / 4K |
-| `gm-banana-2.1` | 1K / 2K / 4K |
+| `gm-2.5-flash-image` | 1K only |
+| `gm-3-pro-image` | 1K / 2K / 4K |
+| `gm-3.1-flash-image` | 512 / 1K / 2K / 4K |
+| `gm-nano-banana-2.1` | 1K / 2K / 4K |
 
 ## Request Structure
 
@@ -42,7 +42,7 @@ The request body follows the standard `generateContent` protocol:
     }
   ],
   "generationConfig": {
-    "responseModalities": ["image", "text"],
+    "responseModalities": ["IMAGE", "TEXT"],
     "imageConfig": {
       "aspectRatio": "1:1",
       "imageSize": "2K"
@@ -66,7 +66,7 @@ Each content object contains a `parts` array with the following part types:
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `responseModalities` | string[] | Yes | - | Response modalities; image generation must include `"image"` |
+| `responseModalities` | string[] | Yes | - | Response modalities; image generation must include `"IMAGE"`, typically `["IMAGE", "TEXT"]` |
 
 #### `generationConfig.imageConfig` object
 
@@ -83,11 +83,11 @@ Each content object contains a `parts` array with the following part types:
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gm-3.9-flash-image` and `gm-banana-2.1` additionally support `1:4`, `4:1`, `1:8`, `8:1`, `9:21`.
+`gm-3.1-flash-image` and `gm-nano-banana-2.1` additionally support `1:4`, `4:1`, `1:8`, `8:1`, `9:21`.
 
 ## Reference Image Editing
 
-Pass reference images via `inline_data` for editing. Multiple `inline_data` entries can be added to the `parts` array, up to 15 reference images.
+Pass reference images via `inline_data` for editing. Multiple `inline_data` entries can be added to the `parts` array, up to 14 reference images (`gm-2.5-flash-image` allows 3).
 
 ```json
 {
@@ -101,7 +101,7 @@ Pass reference images via `inline_data` for editing. Multiple `inline_data` entr
     }
   ],
   "generationConfig": {
-    "responseModalities": ["image", "text"],
+    "responseModalities": ["IMAGE", "TEXT"],
     "imageConfig": {"aspectRatio": "1:1", "imageSize": "2K"}
   }
 }

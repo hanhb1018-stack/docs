@@ -25,6 +25,7 @@ curl -X POST "https://www.gregapi.com/v1/messages" \
   -d '{
     "model": "cl-fable-5",
     "max_tokens": 1024,
+    "system": "你是一个简洁的中文助理，回答控制在两句话以内。",
     "messages": [
       {"role": "user", "content": "你好，请用一句话自我介绍。"}
     ]
@@ -43,6 +44,7 @@ resp = requests.post(
     json={
         "model": "cl-fable-5",
         "max_tokens": 1024,
+        "system": "你是一个简洁的中文助理，回答控制在两句话以内。",
         "messages": [{"role": "user", "content": "你好，请用一句话自我介绍。"}],
     },
 )
@@ -59,6 +61,7 @@ const resp = await fetch("https://www.gregapi.com/v1/messages", {
   body: JSON.stringify({
     model: "cl-fable-5",
     max_tokens: 1024,
+    system: "你是一个简洁的中文助理，回答控制在两句话以内。",
     messages: [{ role: "user", content: "你好，请用一句话自我介绍。" }],
   }),
 });

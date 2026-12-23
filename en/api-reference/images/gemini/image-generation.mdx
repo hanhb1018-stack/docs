@@ -28,10 +28,10 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
 
 | Model | Max resolution | Status | Notes |
 |---|---|---|---|
-| `gm-3.8-flash-image` | 1K | GA | Fast, low latency, ideal for prototyping; up to 3 reference images per request |
-| `gm-3.8-pro-image` | 4K | Public Preview | High quality, complex prompt understanding, reference-image editing, thinking / grounding; up to 14 reference images per request |
-| `gm-3.9-flash-image` | 4K | GA | Balanced speed / cost / quality, supports 512/1K/2K/4K and additional aspect ratios; up to 14 reference images per request |
-| `gm-banana-2.1` | 4K | GA | Multimodal generation and editing with balanced price and performance; up to 14 reference images per request |
+| `gm-2.5-flash-image` | 1K | GA | Fast, low latency, ideal for prototyping; up to 3 reference images per request |
+| `gm-3-pro-image` | 4K | Public Preview | High quality, complex prompt understanding, reference-image editing, thinking / grounding; up to 14 reference images per request |
+| `gm-3.1-flash-image` | 4K | GA | Balanced speed / cost / quality, supports 512/1K/2K/4K and additional aspect ratios; up to 14 reference images per request |
+| `gm-nano-banana-2.1` | 4K | GA | Multimodal generation and editing with balanced price and performance; up to 14 reference images per request |
 
 **How to choose among the three styles**: use the GT-compatible interface to migrate with your existing GT-compatible code; use the async API for time-consuming 2K / 4K generation; use the native API when you need fine-grained `contents` / `generationConfig` control. See the calling-style comparison below.
 
@@ -41,17 +41,17 @@ The `size` or `imageConfig.imageSize` field accepts the following tiers:
 
 | Tier | Description |
 |---|---|
-| `512` | Low resolution, `gm-3.9-flash-image` only |
+| `512` | Low resolution, `gm-3.1-flash-image` only |
 | `1K` | ~1K-class pixels, preview / mobile / small images |
 | `2K` | ~2K-class pixels, HD illustration / desktop wallpaper |
 | `4K` | ~4K-class pixels, ultra-HD / refined / large display |
 
 Supported tiers per model:
 
-- `gm-3.8-flash-image`: `1K` only; higher tiers auto-downgrade to `1K`
-- `gm-3.8-pro-image`: `1K` / `2K` / `4K`
-- `gm-3.9-flash-image`: `512` / `1K` / `2K` / `4K`
-- `gm-banana-2.1`: `1K` / `2K` / `4K`
+- `gm-2.5-flash-image`: `1K` only; higher tiers auto-downgrade to `1K`
+- `gm-3-pro-image`: `1K` / `2K` / `4K`
+- `gm-3.1-flash-image`: `512` / `1K` / `2K` / `4K`
+- `gm-nano-banana-2.1`: `1K` / `2K` / `4K`
 
 ## Aspect Ratios
 
@@ -61,7 +61,7 @@ All four models support:
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gm-3.9-flash-image` and `gm-banana-2.1` additionally support:
+`gm-3.1-flash-image` and `gm-nano-banana-2.1` additionally support:
 
 ```
 1:4  4:1  1:8  8:1  9:21
@@ -75,17 +75,17 @@ All four models support:
 | Text-to-image | ✅ | ✅ | ✅ |
 | Reference-image editing | ✅ | ✅ | ✅ |
 | Output | `b64_json` or `url` | Fixed `url` (24h signed URL) | base64 |
-| Multiple reference images | Up to 14 | Same as sync | Up to 15 |
-| Auto resolution inference | Supported (`gm-3.8-pro-image` only) | Applies | Not supported |
+| Multiple reference images | Up to 14 | Same as sync | Up to 14 |
+| Auto resolution inference | Supported (`gm-3-pro-image` only) | Applies | Not supported |
 | Learning curve | Low (GT interface compatible) | Medium (polling) | Medium |
 
 <Accordion title="Billing (per-tier token estimates)">
 
 - Text input: billed by prompt tokens.
 - Image output: prioritizes upstream `usageMetadata` image tokens; if unavailable, estimated per tier:
-  - `gm-3.8-flash-image` / `gm-3.8-pro-image`: 1120 tokens per 1K/2K image, 2000 tokens per 4K image.
-  - `gm-3.9-flash-image`: 747 tokens (512), 1120 tokens (1K), 1680 tokens (2K), 2520 tokens (4K).
-  - `gm-banana-2.1`: 1120 tokens (1K), 1680 tokens (2K), 3780 tokens (4K).
+  - `gm-2.5-flash-image` / `gm-3-pro-image`: 1120 tokens per 1K/2K image, 2000 tokens per 4K image.
+  - `gm-3.1-flash-image`: 747 tokens (512), 1120 tokens (1K), 1680 tokens (2K), 2520 tokens (4K).
+  - `gm-nano-banana-2.1`: 1120 tokens (1K), 1680 tokens (2K), 3780 tokens (4K).
 - no-image responses that were already billed return usage: top-level `usage` for GT-style, `usageMetadata` for native API, and top-level `usage` for async task queries.
 
 See the platform's "Model Pricing" page for exact rates, subject to upstream usage logs.

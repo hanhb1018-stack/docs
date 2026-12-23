@@ -23,7 +23,8 @@ paths:
 
           - **流式输出**：请求体设置 `stream: true`；cURL 添加 `-N`，Python 端用 `requests.post(..., stream=True)` 逐行读取。
           - **函数调用**：通过 `tools` 与 `tool_choice` 描述可调用函数，在响应中解析 `tool_calls` 执行业务逻辑。
-          - **JSON 约束**：配合 `response_format` 设置为 `{"type": "json_schema"}` 让模型严格返回结构化数据。
+          - **JSON 约束**：把 `response_format` 设为 `{"type": "json_schema", "json_schema": {"name": "...", "schema": {...}, "strict": true}}`，或简化为 `{"type": "json_object"}`。
+          - **输出与推理**：用 `max_completion_tokens` 限制输出上限（含推理 token），用 `reasoning_effort` 调节推理强度；`max_tokens` 已废弃，新推理模型不接受 `temperature` / `top_p`。
 
           GregAPI 会自动对齐常见兼容接口中的差异字段，减少模型切换带来的适配成本。
 
@@ -65,7 +66,14 @@ paths:
                         type: string
                 temperature:
                   type: number
-                  description: 采样温度，默认 1
+                  description: 采样温度，默认 1；新推理模型不支持该字段
+                max_completion_tokens:
+                  type: integer
+                  description: 最大输出 token 数，含推理 token，替代已废弃的 max_tokens
+                reasoning_effort:
+                  type: string
+                  enum: [none, minimal, low, medium, high, xhigh, max]
+                  description: 推理强度，按模型支持程度裁剪
                 stream:
                   type: boolean
                   description: 是否流式输出
@@ -76,15 +84,16 @@ paths:
                   type: string
                 response_format:
                   type: object
-                  description: 输出格式，例如 JSON Schema（json_schema）
+                  description: 输出格式，例如 json_schema 或 json_object
             example:
-              model: gt-5.6-sol-mini
+              model: gt-5.6-sol
               messages:
                 - role: system
                   content: 你是 GregAPI 的产品助理。
                 - role: user
                   content: 用三句话介绍 GregAPI。
-              temperature: 0.7
+              max_completion_tokens: 1024
+              reasoning_effort: medium
       responses:
         '200':
           description: 成功返回对话补全结果
@@ -101,8 +110,9 @@ paths:
 
           ## 技巧与注意事项
 
-          - `input` 字段可以是字符串或复合数组，推荐使用数组以便混合文本、图像、文件引用等内容。
-          - `response_format` 支持 `json_schema`、`text` 等选项。
+          - `input` 字段可以是字符串或复合数组，推荐使用数组以便混合文本、图像、文件引用等内容；内容块类型为 `input_text` / `input_image`。
+          - 结构化输出写在 `text.format`，`json_schema` 为扁平结构（`type`、`name`、`schema`、`strict`）；本接口没有 `response_format`。
+          - 输出上限用 `max_output_tokens`，推理强度用 `reasoning.effort`；本接口没有 `max_tokens`。
           - 需要工具调用时在 `tools` 中声明可选函数，返回结果将出现在 `output` 的 `tool_calls` 字段里。
       requestBody:
         required: true
@@ -118,10 +128,19 @@ paths:
                   description: 模型名称
                 input:
                   type: array
-                  description: 输入消息，可为字符串或复合数组
-                response_format:
+                  description: 输入消息，可为字符串或复合数组；内容块类型为 input_text / input_image
+                instructions:
+                  type: string
+                  description: 系统级指令，等价于对话接口的 system 消息
+                max_output_tokens:
+                  type: integer
+                  description: 最大输出 token 数
+                reasoning:
                   type: object
-                  description: 输出格式
+                  description: 推理配置，如 effort 取 medium
+                text:
+                  type: object
+                  description: 文本输出配置，结构化输出写在 text.format
                 stream:
                   type: boolean
                   description: 是否流式输出
@@ -130,13 +149,30 @@ paths:
                   description: 可选工具声明
             example:
               model: gt-5.6-sol
+              instructions: 用中文回答，只输出要点。
               input:
                 - role: user
                   content:
-                    - type: text
+                    - type: input_text
                       text: 请总结附件要点
-              response_format:
-                type: json_schema
+              max_output_tokens: 1024
+              reasoning:
+                effort: medium
+              text:
+                format:
+                  type: json_schema
+                  name: summary
+                  schema:
+                    type: object
+                    properties:
+                      points:
+                        type: array
+                        items:
+                          type: string
+                    required:
+                      - points
+                    additionalProperties: false
+                  strict: true
       responses:
         '200':
           description: 成功返回结构化响应结果
@@ -188,7 +224,10 @@ paths:
                   description: 模型名称
                 max_tokens:
                   type: integer
-                  description: 最大输出 token 数
+                  description: 最大输出 token 数（必填）
+                system:
+                  type: string
+                  description: 系统提示，独立于 messages
                 messages:
                   type: array
                   description: 对话消息数组
@@ -203,6 +242,7 @@ paths:
             example:
               model: cl-fable-5
               max_tokens: 1024
+              system: 你是一个简洁的中文助理，回答控制在两句话以内。
               messages:
                 - role: user
                   content: 你好，请用一句话自我介绍。
@@ -230,21 +270,23 @@ paths:
 
           ## 生成参数
 
+          生成参数必须写在 `generationConfig` 内，字段名为官方驼峰写法：
+
           | 参数 | 说明 | 默认值 |
           | --- | --- | --- |
-          | `temperature` | 随机性，0-2 | 1.0 |
-          | `max_tokens` | 最大输出 token 数 | 模型默认 |
-          | `top_p` | 核采样概率 | 0.95 |
-          | `stop` | 停止序列 | - |
+          | `generationConfig.temperature` | 随机性，0-2 | 1.0 |
+          | `generationConfig.maxOutputTokens` | 最大输出 token 数 | 模型输出上限 |
+          | `generationConfig.topP` | 核采样概率 | 0.95 |
+          | `generationConfig.stopSequences` | 停止序列，字符串数组 | 空 |
 
-          GM 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降。
+          不要把 `max_tokens` / `top_p` / `stop` / `system` 写进 `generateContent`；GM 3 系列会忽略 `temperature` / `topP` / `topK`。系统指令使用 `systemInstruction`。
       parameters:
         - name: model
           in: path
           required: true
           schema:
             type: string
-            example: gm-3.8-flash
+            example: gm-3.7-flash
           description: 模型名称
       requestBody:
         required: true
@@ -272,6 +314,8 @@ paths:
               contents:
                 - parts:
                     - text: 你好
+              generationConfig:
+                maxOutputTokens: 1024
       responses:
         '200':
           description: 成功返回生成结果

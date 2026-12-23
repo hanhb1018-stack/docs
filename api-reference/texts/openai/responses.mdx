@@ -14,15 +14,32 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gt-5.6-sol",
+    "instructions": "用中文回答，只输出要点。",
     "input": [
       {
         "role": "user",
         "content": [
-          {"type": "text", "text": "请总结附件要点"}
+          {"type": "input_text", "text": "请总结附件要点"}
         ]
       }
     ],
-    "response_format": {"type": "json_schema"}
+    "max_output_tokens": 1024,
+    "reasoning": {"effort": "medium"},
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "summary",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "points": {"type": "array", "items": {"type": "string"}}
+          },
+          "required": ["points"],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    }
   }'
 ```
 
@@ -33,10 +50,11 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
 
 ## 技巧与注意事项
 
-- `input` 字段可以是字符串或复合数组，推荐使用数组以便在其中混合文本、图像、文件引用等内容。
-- 对话历史可通过继续在 `input` 中添加多轮 `role`/`content` 分段。
-- `response_format` 支持 `json_schema`、`text` 等选项；结合 GregAPI 的流控策略，可实现结构化自动化处理。
-- 若需要工具调用，请在 `tools` 中声明可选函数，返回结果将出现在 `output` 的 `tool_calls` 字段里。
+- `input` 字段可以是字符串或复合数组，推荐使用数组以便在其中混合文本、图像、文件引用等内容；内容块的类型是 `input_text` / `input_image`，不是对话接口里的 `text` / `image_url`。
+- 对话历史可通过继续在 `input` 中添加多轮 `role`/`content` 分段，或直接用 `previous_response_id` 接续上一轮；系统级提示写在顶层 `instructions`。
+- 结构化输出写在 `text.format`，`json_schema` 为扁平结构（`type` + `name` + `schema` + `strict`）；本接口没有 `response_format` 字段。`text.verbosity` 可控制回答详略（`low` / `medium` / `high`）。
+- 输出上限用 `max_output_tokens`，推理强度用 `reasoning.effort`；本接口没有 `max_tokens`。
+- 若需要工具调用，请在 `tools` 中声明可选函数，返回结果将出现在 `output` 中 `type` 为 `function_call` 的条目里。
 - 费用提示：当启用 Web Search Preview、Code Interpreter、File Search 等工具时，GregAPI 会在 `usage` 中附加额外计费元数据用于对账。
 
 ## 相关内容

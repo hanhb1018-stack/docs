@@ -14,15 +14,32 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gt-5.6-sol",
+    "instructions": "Answer in English and return bullet points only.",
     "input": [
       {
         "role": "user",
         "content": [
-          {"type": "text", "text": "Summarize the key points of the attachment"}
+          {"type": "input_text", "text": "Summarize the key points of the attachment"}
         ]
       }
     ],
-    "response_format": {"type": "json_schema"}
+    "max_output_tokens": 1024,
+    "reasoning": {"effort": "medium"},
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "summary",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "points": {"type": "array", "items": {"type": "string"}}
+          },
+          "required": ["points"],
+          "additionalProperties": false
+        },
+        "strict": true
+      }
+    }
   }'
 ```
 
@@ -33,10 +50,11 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
 
 ## Tips and notes
 
-- The `input` field can be a string or a composite array; an array is recommended so you can mix text, images, file references, and more.
-- Conversation history can be continued by adding multiple `role`/`content` segments to `input`.
-- `response_format` supports `json_schema`, `text`, and other options. Combined with GregAPI's flow-control strategy, it enables structured automation.
-- For tool calls, declare optional functions in `tools`; results appear in the `tool_calls` field of `output`.
+- The `input` field can be a string or a composite array; an array is recommended so you can mix text, images, file references, and more. Content block types are `input_text` / `input_image`, not the `text` / `image_url` used by the chat endpoint.
+- Conversation history can be continued by adding multiple `role`/`content` segments to `input`, or by passing `previous_response_id`; system-level prompts belong in the top-level `instructions`.
+- Structured output lives in `text.format`, where `json_schema` is flat (`type` + `name` + `schema` + `strict`). This endpoint has no `response_format` field. `text.verbosity` controls answer detail (`low` / `medium` / `high`).
+- Use `max_output_tokens` for the output limit and `reasoning.effort` for reasoning strength; this endpoint has no `max_tokens`.
+- For tool calls, declare optional functions in `tools`; results appear as `output` entries with `type: "function_call"`.
 - Billing note: when tools such as Web Search Preview, Code Interpreter, or File Search are enabled, GregAPI attaches extra billing metadata in `usage` for reconciliation.
 
 ## Related
