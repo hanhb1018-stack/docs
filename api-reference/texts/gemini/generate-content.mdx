@@ -1,6 +1,6 @@
 ---
-title: "Gemini 原生格式"
-description: "Gemini 原生 generateContent 接口用法与示例。"
+title: "GM 原生格式"
+description: "GM 原生 generateContent 接口用法与示例。"
 openapi: "openapi/llm.yaml POST /v1beta/models/{model}:generateContent"
 ---
 
@@ -16,7 +16,7 @@ openapi: "openapi/llm.yaml POST /v1beta/models/{model}:generateContent"
 ## 快速开始
 
 ```bash
-curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -27,7 +27,7 @@ curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateCon
 ## 流式输出
 
 ```bash
-curl -N "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse" \
+curl -N "https://www.gregapi.com/v1beta/models/gm-3.8-flash:streamGenerateContent?alt=sse" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -42,7 +42,7 @@ curl -N "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:streamGenerateCo
 ### 音频理解
 
 ```bash
-curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -55,13 +55,13 @@ curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateCon
   }'
 ```
 
-图片同理使用 `inline_data`，`mime_type` 为 `image/png`、`image/jpeg` 等。`gemini-3-pro-preview-file` 模型支持通过 URL 直接分析视频文件，详细用法请参阅视频分析文档。
+图片同理使用 `inline_data`，`mime_type` 为 `image/png`、`image/jpeg` 等。`gm-3.8-pro-preview-file` 模型支持通过 URL 直接分析视频文件，详细用法请参阅视频分析文档。
 
 ## 思考模式（Reasoning）
 
-Gemini 2.5 和 3 系列支持思考推理能力，通过 `generationConfig.thinkingConfig` 配置。
+GM 2.5 和 3 系列支持思考推理能力，通过 `generationConfig.thinkingConfig` 配置。
 
-Gemini 3 系列使用 `thinkingLevel`：
+GM 3 系列使用 `thinkingLevel`：
 
 ```json
 {
@@ -71,7 +71,7 @@ Gemini 3 系列使用 `thinkingLevel`：
 }
 ```
 
-Gemini 2.5 系列使用 `thinkingBudget`：
+GM 2.5 系列使用 `thinkingBudget`：
 
 ```json
 {
@@ -90,36 +90,32 @@ Gemini 2.5 系列使用 `thinkingBudget`：
 | `top_p` | 核采样概率 | 0.95 |
 | `stop` | 停止序列 | - |
 
-Gemini 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降。
+GM 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降。
 
-## SDK 示例（Python · Google SDK）
+## 请求示例（Python）
 
 ```python
-from google import genai
+import requests
 
-client = genai.Client(
-    api_key="your-token",
-    http_options={"base_url": "https://www.gregapi.com"},
+resp = requests.post(
+    "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent",
+    headers={"Authorization": "Bearer YOUR_TOKEN"},
+    json={"contents": [{"parts": [{"text": "你好"}]}]},
 )
-
-response = client.models.generate_content(
-    model="gemini-2.5-flash",
-    contents="你好",
-)
-print(response.text)
+print(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
 ```
 
 ## 相关内容
 
 <CardGroup cols={2}>
   <Card title="通用对话接口" icon="comments" href="/api-reference/texts/openai/chat-completions">
-    OpenAI 兼容的对话与工具调用接口。
+    GT 兼容的对话与工具调用接口。
   </Card>
-  <Card title="OpenAI 多模态响应接口" icon="layer-group" href="/api-reference/texts/openai/responses">
+  <Card title="GT 多模态响应接口" icon="layer-group" href="/api-reference/texts/openai/responses">
     统一的多模态响应接口。
   </Card>
-  <Card title="Claude 消息接口" icon="message" href="/api-reference/texts/claude/messages">
-    Anthropic Messages 协议调用 Claude。
+  <Card title="CL 消息接口" icon="message" href="/api-reference/texts/claude/messages">
+    CL Messages 协议调用示例。
   </Card>
   <Card title="通用约定" icon="book" href="/api-reference/common">
     Base URL、鉴权与错误结构。

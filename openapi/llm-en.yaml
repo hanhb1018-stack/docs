@@ -16,7 +16,7 @@ paths:
   /v1/chat/completions:
     post:
       summary: Chat Completions
-      description: Chat completion and tool calling through GregAPI's OpenAI-compatible interface, with streaming, function/tool calling, and JSON mode.
+      description: Chat completion and tool calling through GregAPI's GT-compatible interface, with streaming, function/tool calling, and JSON mode.
       x-mint:
         content: |
           ## Common usage
@@ -78,7 +78,7 @@ paths:
                   type: object
                   description: Output format, e.g. JSON Schema (json_schema)
             example:
-              model: gpt-4o-mini
+              model: gt-5.6-sol-mini
               messages:
                 - role: system
                   content: You are GregAPI's product assistant.
@@ -129,7 +129,7 @@ paths:
                   type: array
                   description: Optional tool declarations
             example:
-              model: gpt-4.1
+              model: gt-5.6-sol
               input:
                 - role: user
                   content:
@@ -143,7 +143,7 @@ paths:
   /v1/messages:
     post:
       summary: Messages API
-      description: Call Claude models using the Anthropic Messages API protocol, directly via the official SDK or cURL.
+      description: Call CL models using the CL Messages API protocol, directly via the official SDK or cURL.
       x-mint:
         content: |
           ## Headers
@@ -158,12 +158,12 @@ paths:
 
           ## Approaches
 
-          |  | Messages API | Claude Managed Agents |
+          |  | Messages API | CL Managed Agents |
           | --- | --- | --- |
           | **What it is** | Call the model directly and orchestrate conversation and tools yourself | A configurable agent on managed infrastructure |
           | **Better for** | Custom agent loops with fine-grained control per call | Long-running, asynchronous tasks |
 
-          Gateway behavior follows the GregAPI console; native Anthropic capabilities follow the official documentation.
+          Gateway behavior follows the GregAPI console; native CL capabilities follow the official documentation.
       parameters:
         - name: anthropic-version
           in: header
@@ -171,7 +171,7 @@ paths:
           schema:
             type: string
             example: '2023-06-01'
-          description: Anthropic API version
+          description: CL API version
       requestBody:
         required: true
         content:
@@ -201,7 +201,7 @@ paths:
                       content:
                         type: string
             example:
-              model: claude-opus-4-6
+              model: cl-fable-5
               max_tokens: 1024
               messages:
                 - role: user
@@ -211,8 +211,8 @@ paths:
           description: Successful message response
   /v1beta/models/{model}:generateContent:
     post:
-      summary: Gemini Native Format
-      description: Use the Gemini native interface (generateContent) for conversation and multi-modal interaction, supporting text and multi-modal content generation.
+      summary: GM Native Format
+      description: Use the GM native interface (generateContent) for conversation and multi-modal interaction, supporting text and multi-modal content generation.
       x-mint:
         content: |
           ## Authentication
@@ -225,8 +225,8 @@ paths:
 
           ## Reasoning
 
-          - Gemini 3 uses `generationConfig.thinkingConfig.thinkingLevel` (e.g. `high`).
-          - Gemini 2.5 uses `generationConfig.thinkingConfig.thinkingBudget` (e.g. `8192`).
+          - GM 3 uses `generationConfig.thinkingConfig.thinkingLevel` (e.g. `high`).
+          - GM 2.5 uses `generationConfig.thinkingConfig.thinkingBudget` (e.g. `8192`).
 
           ## Generation parameters
 
@@ -237,14 +237,14 @@ paths:
           | `top_p` | Nucleus sampling probability | 0.95 |
           | `stop` | Stop sequence | - |
 
-          For Gemini 3, keep `temperature` at 1.0; a lower value may degrade reasoning.
+          For GM 3, keep `temperature` at 1.0; a lower value may degrade reasoning.
       parameters:
         - name: model
           in: path
           required: true
           schema:
             type: string
-            example: gemini-2.5-flash
+            example: gm-3.8-flash
           description: Model name
       requestBody:
         required: true

@@ -1,9 +1,9 @@
 ---
 title: "图像生成（异步接口）"
-description: "用异步任务接口创建 Gemini 生图任务并轮询获取 24 小时有效图片 URL"
+description: "用异步任务接口创建 GM 生图任务并轮询获取 24 小时有效图片 URL"
 ---
 
-使用异步任务接口创建 Gemini 图像生成任务，通过 `GET` 轮询获取 24 小时有效的图片 URL。适用于耗时较长的 2K / 4K 高清生成场景。
+使用异步任务接口创建 GM 图像生成任务，通过 `GET` 轮询获取 24 小时有效的图片 URL。适用于耗时较长的 2K / 4K 高清生成场景。
 
 Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
@@ -46,7 +46,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations/async" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gemini-3-pro-image-preview",
+  "model": "gm-3.8-pro-image",
   "prompt": "A futuristic cityscape at sunset with flying cars",
   "n": 1,
   "size": "1024x1024",
@@ -64,7 +64,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations/async" \
   "created_at": 1700000000,
   "status": "pending",
   "progress": 0,
-  "model": "gemini-3-pro-image-preview",
+  "model": "gm-3.8-pro-image",
   "prompt": "A futuristic cityscape at sunset with flying cars"
 }
 ```
@@ -90,7 +90,7 @@ curl -X GET "https://www.gregapi.com/v1/images/generations/image_01KCRVET35FAVZM
   "progress": 100,
   "completed_at": 1700000066,
   "expires_at": 1700086466,
-  "model": "gemini-3-pro-image-preview",
+  "model": "gm-3.8-pro-image",
   "data": [
     { "url": "https://example.com/signed-url.png" }
   ]
@@ -151,7 +151,7 @@ no-image 已计费失败响应（额外返回 usage）：
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gemini-3-pro-image-preview" \
+  -F "model=gm-3.8-pro-image" \
   -F "prompt=将这张图片转换为油画风格" \
   -F "response_format=url" \
   -F "image=@/path/to/image.png"
@@ -162,14 +162,14 @@ curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gemini-3-pro-image-preview" \
+  -F "model=gm-3.8-pro-image" \
   -F "prompt=将这张图转换为油画风格（URL 参考图）" \
   -F "response_format=url" \
   -F "image_urls[]=https://example.com/base.png" \
   -F "image_urls[]=https://example.com/style-ref.png"
 ```
 
-改图异步任务仅支持 Gemini 图像模型，响应格式与文生图任务查询完全相同。
+改图异步任务仅支持 GM 图像模型，响应格式与文生图任务查询完全相同。
 
 ## 任务状态
 
@@ -199,10 +199,10 @@ curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
   <Card title="通用约定" href="/api-reference/common">
     Base URL、鉴权、异步任务与错误结构的公共规则。
   </Card>
-  <Card title="Gemini 生图总览" href="/api-reference/images/gemini/image-generation">
+  <Card title="GM 生图总览" href="/api-reference/images/gemini/image-generation">
     模型、分辨率档位与调用方式选型。
   </Card>
-  <Card title="OpenAI 兼容接口" href="/api-reference/images/gemini/image-generation-openai">
+  <Card title="GT 兼容接口" href="/api-reference/images/gemini/image-generation-openai">
     `/v1/images/*` 的文生图与参考图编辑。
   </Card>
   <Card title="原生 API" href="/api-reference/images/gemini/image-generation-native">

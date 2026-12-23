@@ -7,12 +7,12 @@ GregAPI error responses follow a unified format for programmatic handling and tr
 
 ## Response format
 
-OpenAI-compatible interfaces (`/v1/*`) return a standard structure on error:
+GT-compatible interfaces (`/v1/*`) return a standard structure on error:
 
 ```json
 {
   "error": {
-    "message": "The model `gpt-9999` does not exist",
+    "message": "The model `gt-9999` does not exist",
     "type": "invalid_request_error",
     "code": "model_not_found"
   }

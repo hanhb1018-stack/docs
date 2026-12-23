@@ -1,10 +1,10 @@
 ---
 title: "Messages API"
-description: "Call Claude via the Anthropic Messages API protocol, using official SDKs."
+description: "Call the CL Messages API protocol with plain HTTP."
 openapi: "openapi/llm-en.yaml POST /v1/messages"
 ---
 
-GregAPI is compatible with the Anthropic Messages API and can be used directly with the official SDK or cURL.
+GregAPI is compatible with the CL Messages API and can be called with cURL or any HTTP client.
 
 Requests must carry the `anthropic-version` header:
 
@@ -16,8 +16,6 @@ Content-Type: application/json
 
 ## Request example
 
-Install the SDK: `pip install anthropic` (Python), `npm install @anthropic-ai/sdk` (TypeScript).
-
 <CodeGroup>
 ```bash cURL
 curl -X POST "https://www.gregapi.com/v1/messages" \
@@ -25,78 +23,81 @@ curl -X POST "https://www.gregapi.com/v1/messages" \
   -H "anthropic-version: 2023-06-01" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-opus-4-6",
+    "model": "cl-fable-5",
     "max_tokens": 1024,
     "messages": [
       {"role": "user", "content": "Hi, please introduce yourself in one sentence."}
     ]
   }'
 ```
-```python Python SDK
-import os
-import anthropic
+```python Python
+import requests
 
-client = anthropic.Anthropic(
-    api_key=os.environ["TOKEN"],
-    base_url="https://www.gregapi.com",
+resp = requests.post(
+    "https://www.gregapi.com/v1/messages",
+    headers={
+        "Authorization": "Bearer YOUR_TOKEN",
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+    },
+    json={
+        "model": "cl-fable-5",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "Hi, please introduce yourself in one sentence."}],
+    },
 )
-
-message = client.messages.create(
-    model="claude-opus-4-6",
-    max_tokens=1024,
-    messages=[{"role": "user", "content": "Hi, please introduce yourself in one sentence."}],
-)
-print(message)
+print(resp.json())
 ```
-```typescript TypeScript SDK
-import Anthropic from "@anthropic-ai/sdk";
-
-const client = new Anthropic({
-  apiKey: process.env.TOKEN!,
-  baseURL: "https://www.gregapi.com",
+```js Node.js
+const resp = await fetch("https://www.gregapi.com/v1/messages", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_TOKEN",
+    "anthropic-version": "2023-06-01",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "cl-fable-5",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: "Hi, please introduce yourself in one sentence." }],
+  }),
 });
-
-const message = await client.messages.create({
-  model: "claude-opus-4-6",
-  max_tokens: 1024,
-  messages: [{ role: "user", content: "Hi, please introduce yourself in one sentence." }],
-});
-console.log(message);
+console.log(await resp.json());
 ```
 </CodeGroup>
 
 ## Building approaches
 
-|  | Messages API | Claude Managed Agents |
+|  | Messages API | CL Managed Agents |
 | --- | --- | --- |
 | **What it is** | Call models directly and orchestrate conversations and tools yourself | A configurable agent form on managed infrastructure |
 | **Better for** | Custom agent loops and fine-grained control over each call | Long-running, async-style tasks |
 
 ## Recommended development path
 
-1. **Make your first call**: configure environment variables and send the first request with cURL or an SDK.
+1. **Make your first call**: configure environment variables and send the first request with cURL or an HTTP client.
 2. **Understand the Messages API**: learn the `messages` structure, multi-turn conversations, and `stop_reason`.
 3. **Choose a model**: confirm available models via `GET /v1/models` or the console.
-4. **Extend capabilities**: tool calling, vision, and structured output follow the official Anthropic documentation.
+4. **Extend capabilities**: tool calling, vision, and structured output follow the official CL documentation.
 
 ## Resources
 
 - **GregAPI console**: create and manage API keys, and review usage and quotas.
 - **GregAPI documentation**: platform capabilities and multi-product navigation.
 
-Gateway behavior is subject to the GregAPI console; native Anthropic capabilities follow the official documentation.
+Gateway behavior and native CL capabilities are both subject to the GregAPI console.
 
 ## Related
 
 <CardGroup cols={2}>
   <Card title="Chat Completions" icon="comments" href="/en/api-reference/texts/openai/chat-completions">
-    OpenAI-compatible chat and tool-calling interface.
+    GT-compatible chat and tool-calling interface.
   </Card>
   <Card title="Responses" icon="layer-group" href="/en/api-reference/texts/openai/responses">
     Unified multimodal response interface.
   </Card>
-  <Card title="Gemini Native Format" icon="gem" href="/en/api-reference/texts/gemini/generate-content">
-    Gemini native generateContent interface.
+  <Card title="GM Native Format" icon="gem" href="/en/api-reference/texts/gemini/generate-content">
+    GM native generateContent interface.
   </Card>
   <Card title="Common Conventions" icon="book" href="/en/api-reference/common">
     Base URL, authentication and error structure.

@@ -32,34 +32,39 @@ curl -X POST "$BASE_URL/v1/chat/completions" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "gt-5.6-sol-mini",
     "messages": [{"role": "user", "content": "用一句话介绍你自己"}]
   }'
 ```
 
 ```python Python
-from openai import OpenAI
+import requests
 
-client = OpenAI(base_url="https://www.gregapi.com/v1", api_key="oh-xxxxxxxxxxxxxxxx")
-resp = client.chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[{"role": "user", "content": "用一句话介绍你自己"}],
+resp = requests.post(
+    "https://www.gregapi.com/v1/chat/completions",
+    headers={"Authorization": "Bearer oh-xxxxxxxxxxxxxxxx"},
+    json={
+        "model": "gt-5.6-sol-mini",
+        "messages": [{"role": "user", "content": "用一句话介绍你自己"}],
+    },
 )
-print(resp.choices[0].message.content)
+print(resp.json()["choices"][0]["message"]["content"])
 ```
 
 ```js Node.js
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "https://www.gregapi.com/v1",
-  apiKey: "oh-xxxxxxxxxxxxxxxx",
+const resp = await fetch("https://www.gregapi.com/v1/chat/completions", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer oh-xxxxxxxxxxxxxxxx",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "gt-5.6-sol-mini",
+    messages: [{ role: "user", content: "用一句话介绍你自己" }],
+  }),
 });
-const resp = await client.chat.completions.create({
-  model: "gpt-4o-mini",
-  messages: [{ role: "user", content: "用一句话介绍你自己" }],
-});
-console.log(resp.choices[0].message.content);
+const data = await resp.json();
+console.log(data.choices[0].message.content);
 ```
 </CodeGroup>
 
@@ -72,13 +77,13 @@ curl -X POST "$BASE_URL/v1/images/generations" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-image-2",
+    "model": "gt-image-2",
     "prompt": "一只戴墨镜的橘猫，扁平插画风格",
     "size": "1024x1024"
   }'
 ```
 
-详见 [GPT 生图](/api-reference/images/overview) 与 [Seedream 生图](/api-reference/images/doubao-seedream-5-0)。
+详见 [GT 生图](/api-reference/images/overview) 与 [Seedream 生图](/api-reference/images/doubao-seedream-5-0)。
 
 ## 调用视频模型
 

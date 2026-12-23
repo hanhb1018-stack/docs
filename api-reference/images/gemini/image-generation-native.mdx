@@ -1,9 +1,9 @@
 ---
 title: "图像生成（原生 API）"
-description: "用原生 generateContent 协议调用 Gemini 生图，含 contents 与 generationConfig 字段说明"
+description: "用原生 generateContent 协议调用 GM 生图，含 contents 与 generationConfig 字段说明"
 ---
 
-使用 Gemini 原生协议（`generateContent`）调用图像生成模型，提供完整参数控制，适用于高级场景。
+使用 GM 原生协议（`generateContent`）调用图像生成模型，提供完整参数控制，适用于高级场景。
 
 Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
@@ -17,10 +17,10 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
 | 模型 | 最大分辨率 |
 |---|---|
-| `gemini-2.5-flash-image` | 1K（仅 1K） |
-| `gemini-3-pro-image-preview` | 1K / 2K / 4K |
-| `gemini-3.1-flash-image` | 512 / 1K / 2K / 4K |
-| `gemini-nano-banana-2.1` | 1K / 2K / 4K |
+| `gm-3.8-flash-image` | 1K（仅 1K） |
+| `gm-3.8-pro-image` | 1K / 2K / 4K |
+| `gm-3.9-flash-image` | 512 / 1K / 2K / 4K |
+| `gm-banana-2.1` | 1K / 2K / 4K |
 
 ## 请求结构
 
@@ -83,7 +83,7 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gemini-3.1-flash-image` 与 `gemini-nano-banana-2.1` 额外支持 `1:4`、`4:1`、`1:8`、`8:1`、`9:21`。
+`gm-3.9-flash-image` 与 `gm-banana-2.1` 额外支持 `1:4`、`4:1`、`1:8`、`8:1`、`9:21`。
 
 ## 参考图编辑
 
@@ -144,7 +144,7 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
 <Accordion title="封控但已计费的错误响应">
 
-原生接口保持 Gemini 协议字段名。若图像未生成但上游已返回可计费 prompt usage，错误响应中会保留 `usageMetadata`，不会改成 OpenAI 风格顶层 `usage`。
+原生接口保持 GM 协议字段名。若图像未生成但上游已返回可计费 prompt usage，错误响应中会保留 `usageMetadata`，不会改成 GT 风格顶层 `usage`。
 
 ```json
 {
@@ -175,10 +175,10 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
   <Card title="通用约定" href="/api-reference/common">
     Base URL、鉴权、异步任务与错误结构的公共规则。
   </Card>
-  <Card title="Gemini 生图总览" href="/api-reference/images/gemini/image-generation">
+  <Card title="GM 生图总览" href="/api-reference/images/gemini/image-generation">
     模型、分辨率档位与调用方式选型。
   </Card>
-  <Card title="OpenAI 兼容接口" href="/api-reference/images/gemini/image-generation-openai">
+  <Card title="GT 兼容接口" href="/api-reference/images/gemini/image-generation-openai">
     `/v1/images/*` 的文生图与参考图编辑。
   </Card>
   <Card title="异步接口" href="/api-reference/images/gemini/image-generation-async">

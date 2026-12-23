@@ -1,6 +1,6 @@
 ---
 title: "Chat Completions"
-description: "OpenAI-compatible chat completion and tool calling, for fast chat integration."
+description: "GT-compatible chat completion and tool calling, for fast chat integration."
 openapi: "openapi/llm-en.yaml POST /v1/chat/completions"
 ---
 
@@ -13,7 +13,7 @@ curl -X POST "https://www.gregapi.com/v1/chat/completions" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "gt-5.6-sol-mini",
     "messages": [
       {"role": "system", "content": "You are the GregAPI product assistant."},
       {"role": "user", "content": "Introduce GregAPI in three sentences."}
@@ -32,18 +32,18 @@ GregAPI automatically aligns differences across common compatible interfaces, re
 
 ## GregAPI extension fields
 
-The following fields are GregAPI's extensions on top of the standard OpenAI response body, used to expose billing details of the upstream model.
+The following fields are GregAPI's extensions on top of the standard GT response body, used to expose billing details of the upstream model.
 
 ### `usage.prompt_tokens_details`
 
 | Field | Meaning | Applicable models |
 | --- | --- | --- |
 | `cached_tokens` | Number of input tokens that hit the cache | All cache-enabled models |
-| `cached_write_tokens` | Total cache writes (= 5m + 1h) | Claude |
-| `cached_write_5m_tokens` | Tokens written to the 5-minute cache | Claude |
-| `cached_write_1h_tokens` | Tokens written to the 1-hour cache | Claude |
+| `cached_write_tokens` | Total cache writes (= 5m + 1h) | CL |
+| `cached_write_5m_tokens` | Tokens written to the 5-minute cache | CL |
+| `cached_write_1h_tokens` | Tokens written to the 1-hour cache | CL |
 
-`prompt_tokens` is the total input tokens (including cache hits and cache writes). Cache-write fields are `omitempty`, so models without cache writes (e.g. GPT) do not output them.
+`prompt_tokens` is the total input tokens (including cache hits and cache writes). Cache-write fields are `omitempty`, so models without cache writes (e.g. GT) do not output them.
 
 ```json
 {
@@ -68,10 +68,10 @@ Combined with the unit-price fields in billing reconciliation, you can estimate 
     Unified multimodal response interface.
   </Card>
   <Card title="Messages API" icon="message" href="/en/api-reference/texts/claude/messages">
-    Call Claude via the Anthropic Messages protocol.
+    Call CL via the CL Messages protocol.
   </Card>
-  <Card title="Gemini Native Format" icon="gem" href="/en/api-reference/texts/gemini/generate-content">
-    Gemini native generateContent interface.
+  <Card title="GM Native Format" icon="gem" href="/en/api-reference/texts/gemini/generate-content">
+    GM native generateContent interface.
   </Card>
   <Card title="Common Conventions" icon="book" href="/en/api-reference/common">
     Base URL, authentication and error structure.

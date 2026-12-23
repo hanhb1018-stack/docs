@@ -1,9 +1,9 @@
 ---
 title: "doubao-seedream-5.0"
-description: "用 OpenAI 兼容接口调用 Doubao Seedream 5.0 系列，支持文生图与图生图"
+description: "用 GT 兼容接口调用 Doubao Seedream 5.0 系列，支持文生图与图生图"
 ---
 
-通过 OpenAI 兼容接口调用 Doubao Seedream 5.0 系列图像生成模型，覆盖 `doubao-seedream-5.0`、`doubao-seedream-5.0-lite`、`doubao-seedream-5.0-pro` 三个模型，支持文生图、图生图。
+通过 GT 兼容接口调用 Doubao Seedream 5.0 系列图像生成模型，覆盖 `doubao-seedream-5.0`、`doubao-seedream-5.0-lite`、`doubao-seedream-5.0-pro` 三个模型，支持文生图、图生图。
 
 所有请求都经由 GregAPI 转发到火山方舟，不需要自行签名。
 
@@ -33,11 +33,11 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 POST /v1/images/generations
 ```
 
-控制台侧需要将 `doubao-seedream-*` 模型名绑定到 Doubao / VolcArk 渠道（`ChannelTypeVolcArk`），即可通过统一的 OpenAI 风格接口访问。
+控制台侧需要将 `doubao-seedream-*` 模型名绑定到 Doubao / VolcArk 渠道（`ChannelTypeVolcArk`），即可通过统一的 GT 风格接口访问。
 
 ## 请求参数
 
-### 基础参数（OpenAI 兼容）
+### 基础参数（GT 兼容）
 
 | 参数 | 类型 | 必填 | 说明 |
 |---|---|---|---|
@@ -183,10 +183,10 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   <Card title="通用约定" href="/api-reference/common">
     Base URL、鉴权、异步任务与错误结构的公共规则。
   </Card>
-  <Card title="GPT 生图" href="/api-reference/images/overview">
-    `gpt-image-2` 与 `gpt-image-2.5` 系列文生图、改图与异步任务。
+  <Card title="GT 生图" href="/api-reference/images/overview">
+    `gt-image-2` 与 `gt-image-2.5` 系列文生图、改图与异步任务。
   </Card>
-  <Card title="Gemini 图像生成" href="/api-reference/images/gemini/image-generation">
-    Gemini 生图总览与三种调用方式选型。
+  <Card title="GM 图像生成" href="/api-reference/images/gemini/image-generation">
+    GM 生图总览与三种调用方式选型。
   </Card>
 </CardGroup>

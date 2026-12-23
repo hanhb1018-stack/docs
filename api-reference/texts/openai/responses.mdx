@@ -1,10 +1,10 @@
 ---
-title: "OpenAI 多模态响应接口"
+title: "GT 多模态响应接口"
 description: "统一的多模态响应接口，适合需要 JSON 输出、图文混合与工具序列的场景。"
 openapi: "openapi/llm.yaml POST /v1/responses"
 ---
 
-`POST /v1/responses` 是 OpenAI 新一代的统一接口，能在一次请求中混合文本、图像等类型的输入，并以结构化格式返回结果。
+`POST /v1/responses` 是 GT 新一代的统一接口，能在一次请求中混合文本、图像等类型的输入，并以结构化格式返回结果。
 
 ## 请求示例
 
@@ -13,7 +13,7 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4.1",
+    "model": "gt-5.6-sol",
     "input": [
       {
         "role": "user",
@@ -43,13 +43,13 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
 
 <CardGroup cols={2}>
   <Card title="通用对话接口" icon="comments" href="/api-reference/texts/openai/chat-completions">
-    OpenAI 兼容的对话与工具调用接口。
+    GT 兼容的对话与工具调用接口。
   </Card>
-  <Card title="Claude 消息接口" icon="message" href="/api-reference/texts/claude/messages">
-    Anthropic Messages 协议调用 Claude。
+  <Card title="CL 消息接口" icon="message" href="/api-reference/texts/claude/messages">
+    CL Messages 协议调用示例。
   </Card>
-  <Card title="Gemini 原生格式" icon="gem" href="/api-reference/texts/gemini/generate-content">
-    Gemini 原生 generateContent 接口。
+  <Card title="GM 原生格式" icon="gem" href="/api-reference/texts/gemini/generate-content">
+    GM 原生 generateContent 接口。
   </Card>
   <Card title="通用约定" icon="book" href="/api-reference/common">
     Base URL、鉴权与错误结构。

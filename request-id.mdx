@@ -20,21 +20,18 @@ description: "用平台请求 ID 追踪一次调用、对账与提交工单"
 curl -i "https://www.gregapi.com/v1/chat/completions" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hi"}]}'
+  -d '{"model":"gt-5.6-sol-mini","messages":[{"role":"user","content":"hi"}]}'
 ```
 
 Python：
 
 ```python
-from openai import OpenAI
+import requests
 
-client = OpenAI(
-    base_url="https://www.gregapi.com/v1",
-    api_key="YOUR_API_KEY",
-)
-resp = client.chat.completions.with_raw_response.create(
-    model="gpt-4o-mini",
-    messages=[{"role": "user", "content": "hi"}],
+resp = requests.post(
+    "https://www.gregapi.com/v1/chat/completions",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={"model": "gt-5.6-sol-mini", "messages": [{"role": "user", "content": "hi"}]},
 )
 print(resp.headers.get("X-Oneapi-Request-Id"))
 ```
@@ -42,14 +39,14 @@ print(resp.headers.get("X-Oneapi-Request-Id"))
 Node.js：
 
 ```js
-const OpenAI = require("openai");
-const client = new OpenAI({
-  baseURL: "https://www.gregapi.com/v1",
-  apiKey: "YOUR_API_KEY",
+const resp = await fetch("https://www.gregapi.com/v1/chat/completions", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ model: "gt-5.6-sol-mini", messages: [{ role: "user", content: "hi" }] }),
 });
-const resp = await client.chat.completions
-  .create({ model: "gpt-4o-mini", messages: [{ role: "user", content: "hi" }] })
-  .asResponse();
 console.log(resp.headers.get("X-Oneapi-Request-Id"));
 ```
 

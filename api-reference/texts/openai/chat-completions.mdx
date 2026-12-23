@@ -1,6 +1,6 @@
 ---
 title: "通用对话接口"
-description: "OpenAI 兼容的对话补全与工具调用接口，适合需要快速接入对话能力的应用。"
+description: "GT 兼容的对话补全与工具调用接口，适合需要快速接入对话能力的应用。"
 openapi: "openapi/llm.yaml POST /v1/chat/completions"
 ---
 
@@ -13,7 +13,7 @@ curl -X POST "https://www.gregapi.com/v1/chat/completions" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4o-mini",
+    "model": "gt-5.6-sol-mini",
     "messages": [
       {"role": "system", "content": "你是 GregAPI 的产品助理。"},
       {"role": "user", "content": "用三句话介绍 GregAPI。"}
@@ -32,18 +32,18 @@ GregAPI 会自动对齐常见兼容接口中的差异字段，减少模型切换
 
 ## GregAPI 扩展字段
 
-以下字段是 GregAPI 在标准 OpenAI 响应体基础上的扩展，用于暴露上游模型的计费明细。
+以下字段是 GregAPI 在标准 GT 响应体基础上的扩展，用于暴露上游模型的计费明细。
 
 ### `usage.prompt_tokens_details`
 
 | 字段 | 含义 | 适用模型 |
 | --- | --- | --- |
 | `cached_tokens` | 命中缓存的输入 token 数 | 所有支持缓存的模型 |
-| `cached_write_tokens` | 缓存写入总量（= 5m + 1h） | Claude |
-| `cached_write_5m_tokens` | 写入 5 分钟有效期缓存的 token 数 | Claude |
-| `cached_write_1h_tokens` | 写入 1 小时有效期缓存的 token 数 | Claude |
+| `cached_write_tokens` | 缓存写入总量（= 5m + 1h） | CL |
+| `cached_write_5m_tokens` | 写入 5 分钟有效期缓存的 token 数 | CL |
+| `cached_write_1h_tokens` | 写入 1 小时有效期缓存的 token 数 | CL |
 
-其中 `prompt_tokens` 为输入 token 总量（含缓存命中与缓存写入）。缓存写入相关字段为 `omitempty`，GPT 等无缓存写入的模型不会输出。
+其中 `prompt_tokens` 为输入 token 总量（含缓存命中与缓存写入）。缓存写入相关字段为 `omitempty`，GT 等无缓存写入的模型不会输出。
 
 ```json
 {
@@ -64,14 +64,14 @@ GregAPI 会自动对齐常见兼容接口中的差异字段，减少模型切换
 ## 相关内容
 
 <CardGroup cols={2}>
-  <Card title="OpenAI 多模态响应接口" icon="layer-group" href="/api-reference/texts/openai/responses">
+  <Card title="GT 多模态响应接口" icon="layer-group" href="/api-reference/texts/openai/responses">
     统一的多模态响应接口。
   </Card>
-  <Card title="Claude 消息接口" icon="message" href="/api-reference/texts/claude/messages">
-    Anthropic Messages 协议调用 Claude。
+  <Card title="CL 消息接口" icon="message" href="/api-reference/texts/claude/messages">
+    CL Messages 协议调用示例。
   </Card>
-  <Card title="Gemini 原生格式" icon="gem" href="/api-reference/texts/gemini/generate-content">
-    Gemini 原生 generateContent 接口。
+  <Card title="GM 原生格式" icon="gem" href="/api-reference/texts/gemini/generate-content">
+    GM 原生 generateContent 接口。
   </Card>
   <Card title="通用约定" icon="book" href="/api-reference/common">
     Base URL、鉴权与错误结构。

@@ -7,12 +7,12 @@ GregAPI 的错误响应遵循统一格式，便于程序化处理与排查。
 
 ## 响应格式
 
-OpenAI 兼容接口（`/v1/*`）在出错时返回标准结构：
+GT 兼容接口（`/v1/*`）在出错时返回标准结构：
 
 ```json
 {
   "error": {
-    "message": "The model `gpt-9999` does not exist",
+    "message": "The model `gt-9999` does not exist",
     "type": "invalid_request_error",
     "code": "model_not_found"
   }

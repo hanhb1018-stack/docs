@@ -1,9 +1,9 @@
 ---
 title: "Image Generation (Native)"
-description: "Call Gemini image models via the native generateContent protocol with full contents and generationConfig fields"
+description: "Call GM image models via the native generateContent protocol with full contents and generationConfig fields"
 ---
 
-Call Gemini image models through the native `generateContent` protocol for full parameter control in advanced scenarios.
+Call GM image models through the native `generateContent` protocol for full parameter control in advanced scenarios.
 
 Base URL, authentication and error structure: see [Common Conventions](/en/api-reference/common).
 
@@ -17,10 +17,10 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
 
 | Model | Max resolution |
 |---|---|
-| `gemini-2.5-flash-image` | 1K only |
-| `gemini-3-pro-image-preview` | 1K / 2K / 4K |
-| `gemini-3.1-flash-image` | 512 / 1K / 2K / 4K |
-| `gemini-nano-banana-2.1` | 1K / 2K / 4K |
+| `gm-3.8-flash-image` | 1K only |
+| `gm-3.8-pro-image` | 1K / 2K / 4K |
+| `gm-3.9-flash-image` | 512 / 1K / 2K / 4K |
+| `gm-banana-2.1` | 1K / 2K / 4K |
 
 ## Request Structure
 
@@ -83,7 +83,7 @@ Each content object contains a `parts` array with the following part types:
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gemini-3.1-flash-image` and `gemini-nano-banana-2.1` additionally support `1:4`, `4:1`, `1:8`, `8:1`, `9:21`.
+`gm-3.9-flash-image` and `gm-banana-2.1` additionally support `1:4`, `4:1`, `1:8`, `8:1`, `9:21`.
 
 ## Reference Image Editing
 
@@ -144,7 +144,7 @@ Pass reference images via `inline_data` for editing. Multiple `inline_data` entr
 
 <Accordion title="Billed-but-blocked error response">
 
-The native API keeps Gemini protocol field names. If no image was generated but the upstream already returned billable prompt usage, the error response retains `usageMetadata` instead of an OpenAI-style top-level `usage`.
+The native API keeps GM protocol field names. If no image was generated but the upstream already returned billable prompt usage, the error response retains `usageMetadata` instead of an GT-style top-level `usage`.
 
 ```json
 {
@@ -175,10 +175,10 @@ When no image is produced, `candidatesTokenCount` is usually `0`; ordinary unpai
   <Card title="Common Conventions" href="/en/api-reference/common">
     Base URL, authentication, async tasks and error structure shared by all endpoints.
   </Card>
-  <Card title="Gemini Image Generation" href="/en/api-reference/images/gemini/image-generation">
+  <Card title="GM Image Generation" href="/en/api-reference/images/gemini/image-generation">
     Models, resolution tiers and calling-style selection.
   </Card>
-  <Card title="OpenAI-compatible" href="/en/api-reference/images/gemini/image-generation-openai">
+  <Card title="GT-compatible" href="/en/api-reference/images/gemini/image-generation-openai">
     Text-to-image and reference-image editing over `/v1/images/*`.
   </Card>
   <Card title="Async API" href="/en/api-reference/images/gemini/image-generation-async">

@@ -1,9 +1,9 @@
 ---
-title: "图像生成（OpenAI 风格）"
-description: "用 OpenAI 兼容接口调用 Gemini 生图：文生图与参考图编辑的参数、示例与错误码"
+title: "图像生成（GT 风格）"
+description: "用 GT 兼容接口调用 GM 生图：文生图与参考图编辑的参数、示例与错误码"
 ---
 
-使用 OpenAI 兼容接口（`/v1/images/generations` 和 `/v1/images/edits`）调用 Gemini 图像生成模型，提供文生图和参考图编辑两个同步接口。兼容 OpenAI SDK，迁移成本低。
+使用 GT 兼容接口（`/v1/images/generations` 和 `/v1/images/edits`）调用 GM 图像生成模型，提供文生图和参考图编辑两个同步接口。兼容 GT 风格接口，迁移成本低。
 
 Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
@@ -11,10 +11,10 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
 | 模型 | 最大分辨率 |
 |---|---|
-| `gemini-2.5-flash-image` | 1K（仅 1K） |
-| `gemini-3-pro-image-preview` | 1K / 2K / 4K |
-| `gemini-3.1-flash-image` | 512 / 1K / 2K / 4K |
-| `gemini-nano-banana-2.1` | 1K / 2K / 4K |
+| `gm-3.8-flash-image` | 1K（仅 1K） |
+| `gm-3.8-pro-image` | 1K / 2K / 4K |
+| `gm-3.9-flash-image` | 512 / 1K / 2K / 4K |
+| `gm-banana-2.1` | 1K / 2K / 4K |
 
 ## 文生图 `/v1/images/generations`
 
@@ -28,7 +28,7 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 
 | 参数 | 类型 | 必填 | 默认值 | 取值 | 说明 |
 |---|---|---|---|---|---|
-| `model` | string | 是 | - | 模型名 | `gemini-2.5-flash-image`、`gemini-3-pro-image-preview`、`gemini-3.1-flash-image`、`gemini-nano-banana-2.1` |
+| `model` | string | 是 | - | 模型名 | `gm-3.8-flash-image`、`gm-3.8-pro-image`、`gm-3.9-flash-image`、`gm-banana-2.1` |
 | `prompt` | string | 是 | - | - | 图像描述文本 |
 | `n` | integer | 否 | 1 | 仅支持 1 | 生成数量 |
 | `size` | string | 否 | 自动推断 | `512` / `1K` / `2K` / `4K` 或 `widthxheight` | 分辨率；档位格式（推荐）或数字格式（历史兼容） |
@@ -41,7 +41,7 @@ Base URL、鉴权与错误结构见 [通用约定](/api-reference/common)。
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gemini-3.1-flash-image` 与 `gemini-nano-banana-2.1` 额外支持 `1:4`、`4:1`、`1:8`、`8:1`、`9:21`。
+`gm-3.9-flash-image` 与 `gm-banana-2.1` 额外支持 `1:4`、`4:1`、`1:8`、`8:1`、`9:21`。
 
 ### 请求示例
 
@@ -50,7 +50,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gemini-3-pro-image-preview",
+  "model": "gm-3.8-pro-image",
   "prompt": "A futuristic cityscape at sunset with flying cars",
   "size": "2K",
   "aspect_ratio": "16:9",
@@ -146,7 +146,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
 
 - `image_urls[]` 第一个 URL 作为基准图，其余作为参考图；总计最多 14 张。
 - 仅支持公网 HTTP/HTTPS 图片 URL，不支持 localhost 和内网 IP。
-- 未指定 `size` 时自动从基准图推断（仅对 `gemini-3-pro-image-preview` 生效）。
+- 未指定 `size` 时自动从基准图推断（仅对 `gm-3.8-pro-image` 生效）。
 - 显式传入 `aspect_ratio` 时优先使用指定宽高比。
 
 ### 改图示例
@@ -154,7 +154,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gemini-3-pro-image-preview" \
+  -F "model=gm-3.8-pro-image" \
   -F "prompt=将这张图片转换为油画风格" \
   -F "response_format=url" \
   -F "image=@/path/to/base.png"
@@ -178,7 +178,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
   <Card title="通用约定" href="/api-reference/common">
     Base URL、鉴权、异步任务与错误结构的公共规则。
   </Card>
-  <Card title="Gemini 生图总览" href="/api-reference/images/gemini/image-generation">
+  <Card title="GM 生图总览" href="/api-reference/images/gemini/image-generation">
     模型、分辨率档位与调用方式选型。
   </Card>
   <Card title="原生 API" href="/api-reference/images/gemini/image-generation-native">

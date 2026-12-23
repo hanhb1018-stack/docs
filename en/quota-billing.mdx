@@ -39,7 +39,7 @@ exact points = input tokens × input points/token + output tokens × output poin
 actual charge = ceil(exact points)
 ```
 
-Cache-hit / cache-write / reasoning token sub-items are first converted and folded into input/output, then summed — the combined result is rounded up **only once**. Per-call add-ons (such as Claude Web Search) are the exception: rounded separately and then added.
+Cache-hit / cache-write / reasoning token sub-items are first converted and folded into input/output, then summed — the combined result is rounded up **only once**. Per-call add-ons (such as CL Web Search) are the exception: rounded separately and then added.
 
 > Takeaway: sub-item tokens are converted and merged first, and the whole amount is rounded up **exactly once**, so a token-billed entry never deviates by more than 1 point.
 

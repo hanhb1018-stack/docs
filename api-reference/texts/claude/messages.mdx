@@ -1,10 +1,10 @@
 ---
-title: "Claude 消息接口"
-description: "用 Anthropic Messages 协议调用 Claude 的示例。"
+title: "CL 消息接口"
+description: "用 CL Messages 协议调用消息接口的示例。"
 openapi: "openapi/llm.yaml POST /v1/messages"
 ---
 
-GregAPI 兼容 Anthropic Messages API，可直接使用官方 SDK 或 cURL 调用。
+GregAPI 兼容 CL Messages API，可直接用 cURL 或任意 HTTP 客户端调用。
 
 请求需携带 `anthropic-version` 头：
 
@@ -16,8 +16,6 @@ Content-Type: application/json
 
 ## 请求示例
 
-安装 SDK：`pip install anthropic`（Python）、`npm install @anthropic-ai/sdk`（TypeScript）。
-
 <CodeGroup>
 ```bash cURL
 curl -X POST "https://www.gregapi.com/v1/messages" \
@@ -25,78 +23,81 @@ curl -X POST "https://www.gregapi.com/v1/messages" \
   -H "anthropic-version: 2023-06-01" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-opus-4-6",
+    "model": "cl-fable-5",
     "max_tokens": 1024,
     "messages": [
       {"role": "user", "content": "你好，请用一句话自我介绍。"}
     ]
   }'
 ```
-```python Python SDK
-import os
-import anthropic
+```python Python
+import requests
 
-client = anthropic.Anthropic(
-    api_key=os.environ["TOKEN"],
-    base_url="https://www.gregapi.com",
+resp = requests.post(
+    "https://www.gregapi.com/v1/messages",
+    headers={
+        "Authorization": "Bearer YOUR_TOKEN",
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+    },
+    json={
+        "model": "cl-fable-5",
+        "max_tokens": 1024,
+        "messages": [{"role": "user", "content": "你好，请用一句话自我介绍。"}],
+    },
 )
-
-message = client.messages.create(
-    model="claude-opus-4-6",
-    max_tokens=1024,
-    messages=[{"role": "user", "content": "你好，请用一句话自我介绍。"}],
-)
-print(message)
+print(resp.json())
 ```
-```typescript TypeScript SDK
-import Anthropic from "@anthropic-ai/sdk";
-
-const client = new Anthropic({
-  apiKey: process.env.TOKEN!,
-  baseURL: "https://www.gregapi.com",
+```js Node.js
+const resp = await fetch("https://www.gregapi.com/v1/messages", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_TOKEN",
+    "anthropic-version": "2023-06-01",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "cl-fable-5",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: "你好，请用一句话自我介绍。" }],
+  }),
 });
-
-const message = await client.messages.create({
-  model: "claude-opus-4-6",
-  max_tokens: 1024,
-  messages: [{ role: "user", content: "你好，请用一句话自我介绍。" }],
-});
-console.log(message);
+console.log(await resp.json());
 ```
 </CodeGroup>
 
 ## 构建方式
 
-|  | Messages API | Claude Managed Agents |
+|  | Messages API | CL Managed Agents |
 | --- | --- | --- |
 | **是什么** | 直接调用模型、自行编排对话与工具 | 托管基础设施上的可配置 Agent 形态 |
 | **更适合** | 自定义 Agent 循环与细粒度控制每次调用 | 长时运行、异步类任务 |
 
 ## 推荐开发路径
 
-1. **完成第一次调用**：配置环境变量，用 cURL 或 SDK 发出首条请求。
+1. **完成第一次调用**：配置环境变量，用 cURL 或 HTTP 客户端发出首条请求。
 2. **理解 Messages API**：掌握 `messages` 结构、多轮对话与 `stop_reason` 等。
 3. **选择模型**：通过 `GET /v1/models` 或控制台确认可用模型。
-4. **扩展能力**：工具调用、视觉、结构化输出等以 Anthropic 官方文档为准。
+4. **扩展能力**：工具调用、视觉、结构化输出等以控制台模型说明为准。
 
 ## 开发资源
 
 - **GregAPI 控制台**：创建与管理 API 密钥、查看调用与配额。
 - **GregAPI 用户文档**：平台能力说明与多产品线导航。
 
-网关行为以 GregAPI 控制台说明为准；Anthropic 原生能力以官方文档为准。
+网关行为与 CL 原生能力均以 GregAPI 控制台说明为准。
 
 ## 相关内容
 
 <CardGroup cols={2}>
   <Card title="通用对话接口" icon="comments" href="/api-reference/texts/openai/chat-completions">
-    OpenAI 兼容的对话与工具调用接口。
+    GT 兼容的对话与工具调用接口。
   </Card>
-  <Card title="OpenAI 多模态响应接口" icon="layer-group" href="/api-reference/texts/openai/responses">
+  <Card title="GT 多模态响应接口" icon="layer-group" href="/api-reference/texts/openai/responses">
     统一的多模态响应接口。
   </Card>
-  <Card title="Gemini 原生格式" icon="gem" href="/api-reference/texts/gemini/generate-content">
-    Gemini 原生 generateContent 接口。
+  <Card title="GM 原生格式" icon="gem" href="/api-reference/texts/gemini/generate-content">
+    GM 原生 generateContent 接口。
   </Card>
   <Card title="通用约定" icon="book" href="/api-reference/common">
     Base URL、鉴权与错误结构。

@@ -54,7 +54,7 @@
                   "api-reference/images/overview",
                   "api-reference/images/doubao-seedream-5-0",
                   {
-                    "group": "Gemini生图",
+                    "group": "GM生图",
                     "pages": [
                       "api-reference/images/gemini/image-generation",
                       "api-reference/images/gemini/image-generation-openai",
@@ -161,7 +161,7 @@
                   "en/api-reference/images/overview",
                   "en/api-reference/images/doubao-seedream-5-0",
                   {
-                    "group": "Gemini Image Generation",
+                    "group": "GM Image Generation",
                     "pages": [
                       "en/api-reference/images/gemini/image-generation",
                       "en/api-reference/images/gemini/image-generation-openai",

@@ -1,9 +1,9 @@
 ---
 title: "doubao-seedream-5.0"
-description: "Call the Doubao Seedream 5.0 series via the OpenAI-compatible API with text-to-image and image-to-image"
+description: "Call the Doubao Seedream 5.0 series via the GT-compatible API with text-to-image and image-to-image"
 ---
 
-Call the Doubao Seedream 5.0 series image models through the OpenAI-compatible interface, covering `doubao-seedream-5.0`, `doubao-seedream-5.0-lite`, and `doubao-seedream-5.0-pro`, with text-to-image and image-to-image support.
+Call the Doubao Seedream 5.0 series image models through the GT-compatible interface, covering `doubao-seedream-5.0`, `doubao-seedream-5.0-lite`, and `doubao-seedream-5.0-pro`, with text-to-image and image-to-image support.
 
 All requests are forwarded to Volcengine Ark through GregAPI; you do not need to sign requests yourself.
 
@@ -33,11 +33,11 @@ All three models share one endpoint and differ only in resolution tiers and key 
 POST /v1/images/generations
 ```
 
-On the console side, bind the `doubao-seedream-*` model name to a Doubao / VolcArk channel (`ChannelTypeVolcArk`) to access it through the unified OpenAI-style interface.
+On the console side, bind the `doubao-seedream-*` model name to a Doubao / VolcArk channel (`ChannelTypeVolcArk`) to access it through the unified GT-style interface.
 
 ## Request parameters
 
-### Base parameters (OpenAI-compatible)
+### Base parameters (GT-compatible)
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
@@ -183,10 +183,10 @@ Set `"watermark": false` in the request body to disable the model watermark (pro
   <Card title="Common Conventions" href="/en/api-reference/common">
     Base URL, authentication, async tasks and error structure shared by all endpoints.
   </Card>
-  <Card title="GPT Image Generation" href="/en/api-reference/images/overview">
-    The `gpt-image-2` and `gpt-image-2.5` series: text-to-image, editing and async tasks.
+  <Card title="GT Image Generation" href="/en/api-reference/images/overview">
+    The `gt-image-2` and `gt-image-2.5` series: text-to-image, editing and async tasks.
   </Card>
-  <Card title="Gemini Image Generation" href="/en/api-reference/images/gemini/image-generation">
-    Gemini image generation overview and calling-style selection.
+  <Card title="GM Image Generation" href="/en/api-reference/images/gemini/image-generation">
+    GM image generation overview and calling-style selection.
   </Card>
 </CardGroup>

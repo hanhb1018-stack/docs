@@ -1,12 +1,12 @@
 ---
-title: "GPT Image Generation"
-description: "Call GPT image models via the OpenAI-compatible API for text-to-image, editing and async tasks"
+title: "GT Image Generation"
+description: "Call GT image models via the GT-compatible API for text-to-image, editing and async tasks"
 ---
 
-Generate and edit images with OpenAI GPT image models through the OpenAI-compatible interface. This document covers both the `gpt-image-2` and `gpt-image-2.5` series, which share the same generation, editing, and async endpoints and differ only in model names and quality tiers; the `size` format is identical.
+Generate and edit images with GT GT image models through the GT-compatible interface. This document covers both the `gt-image-2` and `gt-image-2.5` series, which share the same generation, editing, and async endpoints and differ only in model names and quality tiers; the `size` format is identical.
 
 <Note>
-This page covers **GPT image generation only** (`gpt-image-2` and the `gpt-image-2.5` series). For Doubao Seedream see [Seedream 5.0](/en/api-reference/images/doubao-seedream-5-0); for Gemini image generation see [Gemini Image Generation](/en/api-reference/images/gemini/image-generation).
+This page covers **GT image generation only** (`gt-image-2` and the `gt-image-2.5` series). For Doubao Seedream see [Seedream 5.0](/en/api-reference/images/doubao-seedream-5-0); for GM image generation see [GM Image Generation](/en/api-reference/images/gemini/image-generation).
 </Note>
 
 <Warning>
@@ -17,11 +17,11 @@ This page covers **GPT image generation only** (`gpt-image-2` and the `gpt-image
 
 | Model | Quality tiers | Resolution | Positioning |
 |---|---|---|---|
-| `gpt-image-2` | `low` / `medium` / `high` | Any valid `widthxheight` | Recommended default; high-quality generation and editing, text rendering, transparent backgrounds (preview) |
-| `gpt-image-2.5-sunburst` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | Any valid `widthxheight` | Precision editing, stronger reference preservation and layout control |
-| `gpt-image-2.5-flare` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | Any valid `widthxheight` | Low latency, high throughput for batch generation |
+| `gt-image-2` | `low` / `medium` / `high` | Any valid `widthxheight` | Recommended default; high-quality generation and editing, text rendering, transparent backgrounds (preview) |
+| `gt-image-2.5-sunburst` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | Any valid `widthxheight` | Precision editing, stronger reference preservation and layout control |
+| `gt-image-2.5-flare` | `low` / `medium` / `high` / `xhigh` / `max` / `auto` | Any valid `widthxheight` | Low latency, high throughput for batch generation |
 
-> Enable the model on the OpenAI official or compatible channel first, then replace `model` in the examples with the exact model name. Actual model availability and parameter support are subject to channel validation. `gpt-image-2` supports both per-image and token billing; the `gpt-image-2.5` series supports token billing only.
+> Enable the model on the GT official or compatible channel first, then replace `model` in the examples with the exact model name. Actual model availability and parameter support are subject to channel validation. `gt-image-2` supports both per-image and token billing; the `gt-image-2.5` series supports token billing only.
 
 ## Quickstart
 
@@ -32,7 +32,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gpt-image-2",
+  "model": "gt-image-2",
   "prompt": "A futuristic skyline at dusk",
   "size": "1024x1024",
   "quality": "medium",
@@ -41,35 +41,37 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
 ```
 
 ```python Python
-from openai import OpenAI
+import requests
 
-client = OpenAI(base_url="https://www.gregapi.com/v1", api_key="$TOKEN")
-
-result = client.images.generate(
-    model="gpt-image-2",
-    prompt="A futuristic skyline at dusk",
-    size="1024x1024",
-    quality="medium",
-    response_format="b64_json",
+resp = requests.post(
+    "https://www.gregapi.com/v1/images/generations",
+    headers={"Authorization": "Bearer $TOKEN"},
+    json={
+        "model": "gt-image-2",
+        "prompt": "A futuristic skyline at dusk",
+        "size": "1024x1024",
+        "quality": "medium",
+        "response_format": "b64_json",
+    },
 )
 
-print(result.data[0].b64_json)
+print(resp.json()["data"][0]["b64_json"])
 ```
 
 </CodeGroup>
 
-## gpt-image-2
+## gt-image-2
 
 ### Supported quality tiers
 
-`low` / `medium` / `high`. `gpt-image-2` does not expose `input_fidelity`; output is high fidelity by default.
+`low` / `medium` / `high`. `gt-image-2` does not expose `input_fidelity`; output is high fidelity by default.
 
 ### Parameters
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `prompt` | string | Yes | Image description text |
-| `model` | string | Yes | `gpt-image-2` |
+| `model` | string | Yes | `gt-image-2` |
 | `n` | integer | No | Number of images, default 1; some channels only support `n=1` |
 | `size` | string | No | `widthxheight` or `auto`, default `1024x1024`; common values are `1024x1024` / `1536x1024` / `1024x1536`. Tier strings such as `1K` / `2K` / `4K` are **not** supported |
 | `quality` | string | No | `low` / `medium` / `high` / `auto`; platform default `low` |
@@ -80,7 +82,7 @@ print(result.data[0].b64_json)
 | `moderation` | string | No | `low` / `auto` |
 | `user` | string | No | End-user identifier |
 
-`stream` and `partial_images` are official OpenAI fields, but `gpt-image-2` does not support streaming image generation. Passing them yields no usable image stream events.
+`stream` and `partial_images` are official GT fields, but `gt-image-2` does not support streaming image generation. Passing them yields no usable image stream events.
 
 ### Resolution rules
 
@@ -114,17 +116,17 @@ Actual available sizes remain subject to the channel your account routes to.
 
 ### Transparent backgrounds (preview)
 
-`gpt-image-2` supports transparent backgrounds:
+`gt-image-2` supports transparent backgrounds:
 
 - Set `background="transparent"`.
 - Use `output_format="png"` (default) or `"webp"`; `jpeg` does not support transparency.
 - Omit `output_compression` for PNG; WebP supports optional compression.
 
-## gpt-image-2.5
+## gt-image-2.5
 
 ### Model names
 
-`gpt-image-2.5-sunburst` (precision editing) and `gpt-image-2.5-flare` (low latency).
+`gt-image-2.5-sunburst` (precision editing) and `gt-image-2.5-flare` (low latency).
 
 ### Supported quality tiers
 
@@ -135,10 +137,10 @@ Actual available sizes remain subject to the channel your account routes to.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `prompt` | string | Yes | Image description text |
-| `model` | string | Yes | `gpt-image-2.5-sunburst` or `gpt-image-2.5-flare` |
+| `model` | string | Yes | `gt-image-2.5-sunburst` or `gt-image-2.5-flare` |
 | `n` | integer | No | Number of images; configured per channel, up to 1 unless configured otherwise |
 | `quality` | string | No | `low` / `medium` / `high` / `xhigh` / `max` / `auto` |
-| `size` | string | No | `widthxheight` or `auto`, default `1024x1024`; same rules as `gpt-image-2`, tier strings such as `1K` / `2K` / `4K` are **not** supported |
+| `size` | string | No | `widthxheight` or `auto`, default `1024x1024`; same rules as `gt-image-2`, tier strings such as `1K` / `2K` / `4K` are **not** supported |
 | `output_format` | string | No | `png` / `jpeg` / `webp` |
 | `response_format` | string | No | `url` / `b64_json` |
 | `moderation` | string | No | `low` / `auto` |
@@ -146,9 +148,9 @@ Actual available sizes remain subject to the channel your account routes to.
 
 ### Notes
 
-- `size` behaves exactly like `gpt-image-2`: pass a `widthxheight` pixel size or `auto`; the aspect ratio follows from the size itself, so `aspect_ratio` is not needed and not supported. The same constraints apply: multiples of 16, max edge 3840 px, and a long-to-short edge ratio no greater than 3:1.
+- `size` behaves exactly like `gt-image-2`: pass a `widthxheight` pixel size or `auto`; the aspect ratio follows from the size itself, so `aspect_ratio` is not needed and not supported. The same constraints apply: multiples of 16, max edge 3840 px, and a long-to-short edge ratio no greater than 3:1.
 - Returning URLs requires platform object storage configuration.
-- Billing is token-based by default: text input $5/M, cached text $1.25/M, image input $8/M, cached image $2/M, image output $30/M (M = million tokens; account pricing prevails). Rate source: [OpenAI pricing](https://developers.openai.com/api/docs/pricing#image-generation).
+- Billing is token-based by default: text input $5/M, cached text $1.25/M, image input $8/M, cached image $2/M, image output $30/M (M = million tokens; account pricing prevails). Rate source: [GT pricing](https://developers.openai.com/api/docs/pricing#image-generation).
 
 ## Calling Styles
 
@@ -162,7 +164,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gpt-image-2.5-sunburst",
+  "model": "gt-image-2.5-sunburst",
   "prompt": "A clean studio product photo of a matte white ceramic mug",
   "quality": "high",
   "size": "1536x1024",
@@ -202,15 +204,19 @@ curl -X POST "https://www.gregapi.com/v1/images/generations" \
 Set `response_format=url` to obtain an image URL:
 
 ```python
-result = client.images.generate(
-    model="gpt-image-2",
-    prompt="A clean studio product photo of a matte white ceramic mug",
-    size="1024x1024",
-    quality="low",
-    response_format="url",
+resp = requests.post(
+    "https://www.gregapi.com/v1/images/generations",
+    headers={"Authorization": "Bearer $TOKEN"},
+    json={
+        "model": "gt-image-2",
+        "prompt": "A clean studio product photo of a matte white ceramic mug",
+        "size": "1024x1024",
+        "quality": "low",
+        "response_format": "url",
+    },
 )
 
-print(result.data[0].url)
+print(resp.json()["data"][0]["url"])
 ```
 
 The platform applies a local fallback strategy for URL output:
@@ -243,7 +249,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gpt-image-2",
+  "model": "gt-image-2",
   "prompt": "Restyle it",
   "size": "1024x1024",
   "quality": "medium",
@@ -260,7 +266,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gpt-image-2",
+  "model": "gt-image-2",
   "prompt": "Use image 1 for the subject silhouette, image 2 for the color palette, image 3 for material; produce a clean e-commerce hero image",
   "size": "1024x1024",
   "quality": "high",
@@ -277,7 +283,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gpt-image-2" \
+  -F "model=gt-image-2" \
   -F "image=@base.png" \
   -F "mask=@mask.png" \
   -F "prompt=Add hot air balloons to the sky"
@@ -288,7 +294,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `prompt` | string | Yes | Editing instruction |
-| `model` | string | Yes | `gpt-image-2` / `gpt-image-2.5-sunburst` / `gpt-image-2.5-flare` |
+| `model` | string | Yes | `gt-image-2` / `gt-image-2.5-sunburst` / `gt-image-2.5-flare` |
 | `images` | array | No | Input image list, up to 14 |
 | `images[].image_url` | string | No | Publicly accessible image URL |
 | `images[].file_id` | string | No | File ID from the Files API |
@@ -296,7 +302,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
 | `size` | string | No | Output size, default `1024x1024` |
 | `quality` | string | No | `low` / `medium` / `high` / `auto`, default `low` |
 | `background` | string | No | `transparent` / `opaque` / `auto` |
-| `input_fidelity` | string | No | `high` / `low` (ignored by `gpt-image-2`) |
+| `input_fidelity` | string | No | `high` / `low` (ignored by `gt-image-2`) |
 | `output_format` | string | No | `png` / `jpeg` |
 | `output_compression` | integer | No | 0-100 |
 | `moderation` | string | No | `low` / `auto` |
@@ -309,7 +315,7 @@ curl -X POST "https://www.gregapi.com/v1/images/edits" \
 </Tab>
 <Tab title="Async tasks">
 
-The platform offers managed async image task endpoints, `/v1/images/generations/async` and `/v1/images/edits/async`. This is not OpenAI's backend task protocol; the platform first creates an `image_<ULID>` task, a background worker runs the synchronous image request, and the polling endpoint returns the hosted image URL.
+The platform offers managed async image task endpoints, `/v1/images/generations/async` and `/v1/images/edits/async`. This is not GT's backend task protocol; the platform first creates an `image_<ULID>` task, a background worker runs the synchronous image request, and the polling endpoint returns the hosted image URL.
 
 ### Text-to-image task
 
@@ -318,7 +324,7 @@ curl -X POST "https://www.gregapi.com/v1/images/generations/async" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-  "model": "gpt-image-2",
+  "model": "gt-image-2",
   "prompt": "A clean studio product photo of a matte white ceramic mug",
   "size": "1024x1024",
   "quality": "low",
@@ -338,7 +344,7 @@ curl -X GET "https://www.gregapi.com/v1/images/generations/{id}" \
 ```bash
 curl -X POST "https://www.gregapi.com/v1/images/edits/async" \
   -H "Authorization: Bearer $TOKEN" \
-  -F "model=gpt-image-2" \
+  -F "model=gt-image-2" \
   -F "prompt=Convert this image to a clean e-commerce hero shot" \
   -F "response_format=url" \
   -F "image=@/path/to/base.png"
@@ -358,14 +364,14 @@ Async tasks require publicly accessible object storage. Without it, creating a t
 
 ## Billing
 
-`gpt-image-2` supports two billing modes; the `gpt-image-2.5` series supports token billing only:
+`gt-image-2` supports two billing modes; the `gt-image-2.5` series supports token billing only:
 
 | Mode | Best for | Billing basis |
 |---|---|---|
 | Per-image | Stable, low-cost text-to-image, editing, and async image tasks | Successfully returned and decodable images × the corresponding resolution SKU unit price |
 | Token | Official full compatibility, complex parameters, editing | Recorded or upstream token usage |
 
-The `model` parameter stays `gpt-image-2` in both cases; whether a request is billed per image or per token depends on the model pricing and billing SKU enabled for your account in the console.
+The `model` parameter stays `gt-image-2` in both cases; whether a request is billed per image or per token depends on the model pricing and billing SKU enabled for your account in the console.
 
 ### Token billing
 
@@ -380,11 +386,11 @@ With upstream `usage`, billing follows that usage; otherwise it is estimated fro
 
 <Accordion title="Per-image billing details (resolution SKU table)">
 
-Per-image billing is the stable, low-cost channel for `gpt-image-2`, billed by successfully decoded images × the resolution SKU unit price. Text-to-image, editing, and async tasks share the same stable parameter set.
+Per-image billing is the stable, low-cost channel for `gt-image-2`, billed by successfully decoded images × the resolution SKU unit price. Text-to-image, editing, and async tasks share the same stable parameter set.
 
 | Parameter | Stable value | Notes |
 |---|---|---|
-| `model` | `gpt-image-2` | Fixed model name |
+| `model` | `gt-image-2` | Fixed model name |
 | `size` | See the SKU table below | Determines the billing tier; `1K` / `2K` / `4K` are SKU tier names only — requests still pass pixel sizes |
 | `response_format` | `url` | Only `url` is guaranteed |
 | `output_format` | `png` | Only `png` is guaranteed |
@@ -433,7 +439,7 @@ In both modes, reconcile against actual amounts in consumption logs; do not trea
   <Card title="Doubao Seedream 5.0" href="/en/api-reference/images/doubao-seedream-5-0">
     Volcengine Ark image model with text-to-image and image-to-image.
   </Card>
-  <Card title="Gemini Image Generation" href="/en/api-reference/images/gemini/image-generation">
-    Gemini image generation overview and calling-style selection.
+  <Card title="GM Image Generation" href="/en/api-reference/images/gemini/image-generation">
+    GM image generation overview and calling-style selection.
   </Card>
 </CardGroup>

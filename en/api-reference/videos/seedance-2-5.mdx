@@ -35,7 +35,7 @@ All requests use the GregAPI API Token; see [Common Conventions](/en/api-referen
 
 ## Create a task
 
-Seedance 2.5 supports both the native task endpoint and an OpenAI-style endpoint.
+Seedance 2.5 supports both the native task endpoint and an GT-style endpoint.
 
 <Tabs>
 <Tab title="Native task endpoint">
@@ -71,7 +71,7 @@ For overseas calls, simply change `model` to `dreamina-seedance-2-5`; the endpoi
 }
 ```
 </Tab>
-<Tab title="OpenAI-style endpoint">
+<Tab title="GT-style endpoint">
 Seedance 2.5 can also create tasks via `POST /v1/videos`:
 
 ```bash
@@ -88,7 +88,7 @@ curl -X POST "$BASE_URL/v1/videos" \
   }'
 ```
 
-The OpenAI-style endpoint is suitable for basic text-to-video and reference-asset calls. When you need full native capabilities such as `content[].role`, `output_format`, and `tools.web_search`, use `/volcark/api/v3/contents/generations/tasks`.
+The GT-style endpoint is suitable for basic text-to-video and reference-asset calls. When you need full native capabilities such as `content[].role`, `output_format`, and `tools.web_search`, use `/volcark/api/v3/contents/generations/tasks`.
 </Tab>
 </Tabs>
 

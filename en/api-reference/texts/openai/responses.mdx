@@ -4,7 +4,7 @@ description: "Unified multimodal responses with JSON output, tools and mixed tex
 openapi: "openapi/llm-en.yaml POST /v1/responses"
 ---
 
-`POST /v1/responses` is OpenAI's next-generation unified interface. It can mix text, images, and other input types in a single request and return results in a structured format.
+`POST /v1/responses` is GT's next-generation unified interface. It can mix text, images, and other input types in a single request and return results in a structured format.
 
 ## Request example
 
@@ -13,7 +13,7 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4.1",
+    "model": "gt-5.6-sol",
     "input": [
       {
         "role": "user",
@@ -43,13 +43,13 @@ curl -X POST "https://www.gregapi.com/v1/responses" \
 
 <CardGroup cols={2}>
   <Card title="Chat Completions" icon="comments" href="/en/api-reference/texts/openai/chat-completions">
-    OpenAI-compatible chat and tool-calling interface.
+    GT-compatible chat and tool-calling interface.
   </Card>
   <Card title="Messages API" icon="message" href="/en/api-reference/texts/claude/messages">
-    Call Claude via the Anthropic Messages protocol.
+    Call CL via the CL Messages protocol.
   </Card>
-  <Card title="Gemini Native Format" icon="gem" href="/en/api-reference/texts/gemini/generate-content">
-    Gemini native generateContent interface.
+  <Card title="GM Native Format" icon="gem" href="/en/api-reference/texts/gemini/generate-content">
+    GM native generateContent interface.
   </Card>
   <Card title="Common Conventions" icon="book" href="/en/api-reference/common">
     Base URL, authentication and error structure.

@@ -20,9 +20,9 @@ export TOKEN="oh-xxxxxxxxxxxxxxxx"
 
 | 协议 / 能力 | 路径前缀 | 说明 |
 |---|---|---|
-| OpenAI 兼容 | `/v1/*` | 对话、响应、图像生成与编辑、视频生成 |
-| Anthropic | `/v1/messages` | Claude 原生协议 |
-| Gemini | `/v1beta/*` | Gemini 原生协议 |
+| GT 兼容 | `/v1/*` | 对话、响应、图像生成与编辑、视频生成 |
+| CL | `/v1/messages` | CL 原生协议 |
+| GM | `/v1beta/*` | GM 原生协议 |
 | 火山方舟 | `/volcark/*` | Doubao Seedance 任务与素材库 |
 | MiniMax | `/minimaxi/*` | 视频生成、语音合成、音色复刻 |
 | Vidu | `/vidu/ent/v2/*` | Vidu 视频生成与查询 |
@@ -67,7 +67,7 @@ Content-Type: application/json
 
 | 协议 | 创建 | 查询 | 任务标识字段 |
 |---|---|---|---|
-| OpenAI 兼容视频 | `POST /v1/video/generations` | `GET /v1/video/generations/{task_id}` | `task_id` |
+| GT 兼容视频 | `POST /v1/video/generations` | `GET /v1/video/generations/{task_id}` | `task_id` |
 | 火山方舟任务 | `POST /volcark/api/v3/contents/generations/tasks` | `GET /volcark/api/v3/contents/generations/tasks/{task_id}` | `id` |
 | MiniMax 视频 | `POST /minimaxi/v2/video_generation` | `GET /minimaxi/v2/query/video_generation/{task_id}` | `task_id` |
 | Kling 视频 | `POST /kling/{capability}/kling-3.0` 等 | `GET /kling/tasks?task_ids={id}` | `platform_id` |

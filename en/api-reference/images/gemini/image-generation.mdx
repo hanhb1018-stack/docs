@@ -1,9 +1,9 @@
 ---
 title: "Image Generation"
-description: "Gemini image generation overview: style selection, resolution tiers, aspect ratios and calling styles"
+description: "GM image generation overview: style selection, resolution tiers, aspect ratios and calling styles"
 ---
 
-Generate images with Google Gemini image models through GregAPI, supporting OpenAI-compatible, async task, and native `generateContent` calling styles. All requests are forwarded by GregAPI — no self-signing required.
+Generate images with GM image models through GregAPI, supporting GT-compatible, async task, and native `generateContent` calling styles. All requests are forwarded by GregAPI — no self-signing required.
 
 Base URL, authentication and error structure: see [Common Conventions](/en/api-reference/common).
 
@@ -13,8 +13,8 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
   <Card title="Overview (this page)" href="/en/api-reference/images/gemini/image-generation">
     Understand the models, resolution tiers and aspect ratios first, then pick an endpoint.
   </Card>
-  <Card title="OpenAI-compatible" href="/en/api-reference/images/gemini/image-generation-openai">
-    Best when you already have OpenAI SDK code and want minimal migration.
+  <Card title="GT-compatible" href="/en/api-reference/images/gemini/image-generation-openai">
+    Best when you already have GT-compatible code and want minimal migration.
   </Card>
   <Card title="Native API" href="/en/api-reference/images/gemini/image-generation-native">
     For advanced cases needing full `contents` / `generationConfig` field control.
@@ -28,12 +28,12 @@ Base URL, authentication and error structure: see [Common Conventions](/en/api-r
 
 | Model | Max resolution | Status | Notes |
 |---|---|---|---|
-| `gemini-2.5-flash-image` | 1K | GA | Fast, low latency, ideal for prototyping; up to 3 reference images per request |
-| `gemini-3-pro-image-preview` | 4K | Public Preview | High quality, complex prompt understanding, reference-image editing, thinking / grounding; up to 14 reference images per request |
-| `gemini-3.1-flash-image` | 4K | GA | Balanced speed / cost / quality, supports 512/1K/2K/4K and additional aspect ratios; up to 14 reference images per request |
-| `gemini-nano-banana-2.1` | 4K | GA | Multimodal generation and editing with balanced price and performance; up to 14 reference images per request |
+| `gm-3.8-flash-image` | 1K | GA | Fast, low latency, ideal for prototyping; up to 3 reference images per request |
+| `gm-3.8-pro-image` | 4K | Public Preview | High quality, complex prompt understanding, reference-image editing, thinking / grounding; up to 14 reference images per request |
+| `gm-3.9-flash-image` | 4K | GA | Balanced speed / cost / quality, supports 512/1K/2K/4K and additional aspect ratios; up to 14 reference images per request |
+| `gm-banana-2.1` | 4K | GA | Multimodal generation and editing with balanced price and performance; up to 14 reference images per request |
 
-**How to choose among the three styles**: use the OpenAI-compatible interface to migrate with your existing OpenAI SDK; use the async API for time-consuming 2K / 4K generation; use the native API when you need fine-grained `contents` / `generationConfig` control. See the calling-style comparison below.
+**How to choose among the three styles**: use the GT-compatible interface to migrate with your existing GT-compatible code; use the async API for time-consuming 2K / 4K generation; use the native API when you need fine-grained `contents` / `generationConfig` control. See the calling-style comparison below.
 
 ## Resolution Tiers
 
@@ -41,17 +41,17 @@ The `size` or `imageConfig.imageSize` field accepts the following tiers:
 
 | Tier | Description |
 |---|---|
-| `512` | Low resolution, `gemini-3.1-flash-image` only |
+| `512` | Low resolution, `gm-3.9-flash-image` only |
 | `1K` | ~1K-class pixels, preview / mobile / small images |
 | `2K` | ~2K-class pixels, HD illustration / desktop wallpaper |
 | `4K` | ~4K-class pixels, ultra-HD / refined / large display |
 
 Supported tiers per model:
 
-- `gemini-2.5-flash-image`: `1K` only; higher tiers auto-downgrade to `1K`
-- `gemini-3-pro-image-preview`: `1K` / `2K` / `4K`
-- `gemini-3.1-flash-image`: `512` / `1K` / `2K` / `4K`
-- `gemini-nano-banana-2.1`: `1K` / `2K` / `4K`
+- `gm-3.8-flash-image`: `1K` only; higher tiers auto-downgrade to `1K`
+- `gm-3.8-pro-image`: `1K` / `2K` / `4K`
+- `gm-3.9-flash-image`: `512` / `1K` / `2K` / `4K`
+- `gm-banana-2.1`: `1K` / `2K` / `4K`
 
 ## Aspect Ratios
 
@@ -61,7 +61,7 @@ All four models support:
 1:1  2:3  3:2  3:4  4:3  4:5  5:4  9:16  16:9  21:9
 ```
 
-`gemini-3.1-flash-image` and `gemini-nano-banana-2.1` additionally support:
+`gm-3.9-flash-image` and `gm-banana-2.1` additionally support:
 
 ```
 1:4  4:1  1:8  8:1  9:21
@@ -69,24 +69,24 @@ All four models support:
 
 ## Calling Style Comparison
 
-| Feature | OpenAI-compatible | Async | Native API |
+| Feature | GT-compatible | Async | Native API |
 |---|---|---|---|
 | Endpoints | `/v1/images/generations`, `/v1/images/edits` | `/v1/images/*/async` | `/v1beta/models/{model}:generateContent` |
 | Text-to-image | ✅ | ✅ | ✅ |
 | Reference-image editing | ✅ | ✅ | ✅ |
 | Output | `b64_json` or `url` | Fixed `url` (24h signed URL) | base64 |
 | Multiple reference images | Up to 14 | Same as sync | Up to 15 |
-| Auto resolution inference | Supported (`gemini-3-pro-image-preview` only) | Applies | Not supported |
-| Learning curve | Low (OpenAI SDK compatible) | Medium (polling) | Medium |
+| Auto resolution inference | Supported (`gm-3.8-pro-image` only) | Applies | Not supported |
+| Learning curve | Low (GT interface compatible) | Medium (polling) | Medium |
 
 <Accordion title="Billing (per-tier token estimates)">
 
 - Text input: billed by prompt tokens.
 - Image output: prioritizes upstream `usageMetadata` image tokens; if unavailable, estimated per tier:
-  - `gemini-2.5-flash-image` / `gemini-3-pro-image-preview`: 1120 tokens per 1K/2K image, 2000 tokens per 4K image.
-  - `gemini-3.1-flash-image`: 747 tokens (512), 1120 tokens (1K), 1680 tokens (2K), 2520 tokens (4K).
-  - `gemini-nano-banana-2.1`: 1120 tokens (1K), 1680 tokens (2K), 3780 tokens (4K).
-- no-image responses that were already billed return usage: top-level `usage` for OpenAI-style, `usageMetadata` for native API, and top-level `usage` for async task queries.
+  - `gm-3.8-flash-image` / `gm-3.8-pro-image`: 1120 tokens per 1K/2K image, 2000 tokens per 4K image.
+  - `gm-3.9-flash-image`: 747 tokens (512), 1120 tokens (1K), 1680 tokens (2K), 2520 tokens (4K).
+  - `gm-banana-2.1`: 1120 tokens (1K), 1680 tokens (2K), 3780 tokens (4K).
+- no-image responses that were already billed return usage: top-level `usage` for GT-style, `usageMetadata` for native API, and top-level `usage` for async task queries.
 
 See the platform's "Model Pricing" page for exact rates, subject to upstream usage logs.
 
@@ -98,7 +98,7 @@ See the platform's "Model Pricing" page for exact rates, subject to upstream usa
   <Card title="Common Conventions" href="/en/api-reference/common">
     Base URL, authentication, async tasks and error structure shared by all endpoints.
   </Card>
-  <Card title="OpenAI-compatible" href="/en/api-reference/images/gemini/image-generation-openai">
+  <Card title="GT-compatible" href="/en/api-reference/images/gemini/image-generation-openai">
     Text-to-image and reference-image editing over `/v1/images/*`.
   </Card>
   <Card title="Native API" href="/en/api-reference/images/gemini/image-generation-native">

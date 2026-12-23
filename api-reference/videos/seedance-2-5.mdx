@@ -35,7 +35,7 @@ Seedance 2.5 同时提供国内 Doubao 和海外 BytePlus Dreamina 版本。两�
 
 ## 创建任务
 
-Seedance 2.5 支持原生任务接口和 OpenAI 风格接口两种调用方式。
+Seedance 2.5 支持原生任务接口和 GT 风格接口两种调用方式。
 
 <Tabs>
 <Tab title="原生任务接口">
@@ -71,7 +71,7 @@ curl -X POST "$BASE_URL/volcark/api/v3/contents/generations/tasks" \
 }
 ```
 </Tab>
-<Tab title="OpenAI 风格接口">
+<Tab title="GT 风格接口">
 Seedance 2.5 也可通过 `POST /v1/videos` 创建任务：
 
 ```bash
@@ -88,7 +88,7 @@ curl -X POST "$BASE_URL/v1/videos" \
   }'
 ```
 
-OpenAI 风格接口适合基础文生视频和参考素材调用。需要 `content[].role`、`output_format`、`tools.web_search` 等完整原生能力时，请使用 `/volcark/api/v3/contents/generations/tasks`。
+GT 风格接口适合基础文生视频和参考素材调用。需要 `content[].role`、`output_format`、`tools.web_search` 等完整原生能力时，请使用 `/volcark/api/v3/contents/generations/tasks`。
 </Tab>
 </Tabs>
 

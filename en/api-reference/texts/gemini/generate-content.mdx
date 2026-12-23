@@ -1,6 +1,6 @@
 ---
-title: "Gemini Native Format"
-description: "Gemini native generateContent usage, for multimodal input and thinking mode."
+title: "GM Native Format"
+description: "GM native generateContent usage, for multimodal input and thinking mode."
 openapi: "openapi/llm-en.yaml POST /v1beta/models/{model}:generateContent"
 ---
 
@@ -16,7 +16,7 @@ The native interface supports `Authorization: Bearer <TOKEN>`, and also `x-goog-
 ## Quick start
 
 ```bash
-curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -27,7 +27,7 @@ curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateCon
 ## Streaming output
 
 ```bash
-curl -N "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse" \
+curl -N "https://www.gregapi.com/v1beta/models/gm-3.8-flash:streamGenerateContent?alt=sse" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -42,7 +42,7 @@ The native interface carries multimodal content through `contents[].parts[]`: te
 ### Audio understanding
 
 ```bash
-curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateContent" \
+curl -X POST "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -55,13 +55,13 @@ curl -X POST "https://www.gregapi.com/v1beta/models/gemini-2.5-flash:generateCon
   }'
 ```
 
-Images similarly use `inline_data` with a `mime_type` of `image/png`, `image/jpeg`, and so on. The `gemini-3-pro-preview-file` model can analyze video files directly via URL; see the video analysis documentation for details.
+Images similarly use `inline_data` with a `mime_type` of `image/png`, `image/jpeg`, and so on. The `gm-3.8-pro-preview-file` model can analyze video files directly via URL; see the video analysis documentation for details.
 
 ## Reasoning
 
-The Gemini 2.5 and 3 series support reasoning, configured through `generationConfig.thinkingConfig`.
+The GM 2.5 and 3 series support reasoning, configured through `generationConfig.thinkingConfig`.
 
-The Gemini 3 series uses `thinkingLevel`:
+The GM 3 series uses `thinkingLevel`:
 
 ```json
 {
@@ -71,7 +71,7 @@ The Gemini 3 series uses `thinkingLevel`:
 }
 ```
 
-The Gemini 2.5 series uses `thinkingBudget`:
+The GM 2.5 series uses `thinkingBudget`:
 
 ```json
 {
@@ -90,36 +90,32 @@ The Gemini 2.5 series uses `thinkingBudget`:
 | `top_p` | Nucleus sampling probability | 0.95 |
 | `stop` | Stop sequences | - |
 
-Gemini 3 recommends keeping `temperature` at 1.0; too low a value may degrade reasoning.
+GM 3 recommends keeping `temperature` at 1.0; too low a value may degrade reasoning.
 
-## SDK example (Python · Google SDK)
+## Request example (Python)
 
 ```python
-from google import genai
+import requests
 
-client = genai.Client(
-    api_key="your-token",
-    http_options={"base_url": "https://www.gregapi.com"},
+resp = requests.post(
+    "https://www.gregapi.com/v1beta/models/gm-3.8-flash:generateContent",
+    headers={"Authorization": "Bearer YOUR_TOKEN"},
+    json={"contents": [{"parts": [{"text": "Hello"}]}]},
 )
-
-response = client.models.generate_content(
-    model="gemini-2.5-flash",
-    contents="Hello",
-)
-print(response.text)
+print(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
 ```
 
 ## Related
 
 <CardGroup cols={2}>
   <Card title="Chat Completions" icon="comments" href="/en/api-reference/texts/openai/chat-completions">
-    OpenAI-compatible chat and tool-calling interface.
+    GT-compatible chat and tool-calling interface.
   </Card>
   <Card title="Responses" icon="layer-group" href="/en/api-reference/texts/openai/responses">
     Unified multimodal response interface.
   </Card>
   <Card title="Messages API" icon="message" href="/en/api-reference/texts/claude/messages">
-    Call Claude via the Anthropic Messages protocol.
+    Call CL via the CL Messages protocol.
   </Card>
   <Card title="Common Conventions" icon="book" href="/en/api-reference/common">
     Base URL, authentication and error structure.

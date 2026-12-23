@@ -16,7 +16,7 @@ paths:
   /v1/chat/completions:
     post:
       summary: 通用对话接口
-      description: 通过 GregAPI 兼容 OpenAI 的对话补全与工具调用接口，支持流式输出、函数调用（tools/functions）以及 JSON mode。
+      description: 通过 GregAPI 兼容 GT 的对话补全与工具调用接口，支持流式输出、函数调用（tools/functions）以及 JSON mode。
       x-mint:
         content: |
           ## 常见用法
@@ -78,7 +78,7 @@ paths:
                   type: object
                   description: 输出格式，例如 JSON Schema（json_schema）
             example:
-              model: gpt-4o-mini
+              model: gt-5.6-sol-mini
               messages:
                 - role: system
                   content: 你是 GregAPI 的产品助理。
@@ -90,7 +90,7 @@ paths:
           description: 成功返回对话补全结果
   /v1/responses:
     post:
-      summary: OpenAI 多模态响应接口
+      summary: GT 多模态响应接口
       description: 统一的多模态响应接口，可在一次请求中混合文本、图像等输入，并以结构化格式返回，支持 JSON mode 与工具序列。
       x-mint:
         content: |
@@ -129,7 +129,7 @@ paths:
                   type: array
                   description: 可选工具声明
             example:
-              model: gpt-4.1
+              model: gt-5.6-sol
               input:
                 - role: user
                   content:
@@ -142,8 +142,8 @@ paths:
           description: 成功返回结构化响应结果
   /v1/messages:
     post:
-      summary: Claude 消息接口
-      description: 使用 Anthropic Messages API 协议调用 Claude 模型，可直接使用官方 SDK 或 cURL 调用。
+      summary: CL 消息接口
+      description: 使用 CL Messages API 协议调用 CL 模型，可直接使用官方 SDK 或 cURL 调用。
       x-mint:
         content: |
           ## 请求头
@@ -158,12 +158,12 @@ paths:
 
           ## 构建方式
 
-          |  | Messages API | Claude Managed Agents |
+          |  | Messages API | CL Managed Agents |
           | --- | --- | --- |
           | **是什么** | 直接调用模型、自行编排对话与工具 | 托管基础设施上的可配置 Agent 形态 |
           | **更适合** | 自定义 Agent 循环与细粒度控制每次调用 | 长时运行、异步类任务 |
 
-          网关行为以 GregAPI 控制台说明为准；Anthropic 原生能力以官方文档为准。
+          网关行为以 GregAPI 控制台说明为准；CL 原生能力以官方文档为准。
       parameters:
         - name: anthropic-version
           in: header
@@ -171,7 +171,7 @@ paths:
           schema:
             type: string
             example: '2023-06-01'
-          description: Anthropic API 版本
+          description: CL API 版本
       requestBody:
         required: true
         content:
@@ -201,7 +201,7 @@ paths:
                       content:
                         type: string
             example:
-              model: claude-opus-4-6
+              model: cl-fable-5
               max_tokens: 1024
               messages:
                 - role: user
@@ -211,8 +211,8 @@ paths:
           description: 成功返回消息结果
   /v1beta/models/{model}:generateContent:
     post:
-      summary: Gemini 原生格式
-      description: 使用 Gemini 原生接口（generateContent）进行对话与多模态交互，支持文本与多模态内容生成。
+      summary: GM 原生格式
+      description: 使用 GM 原生接口（generateContent）进行对话与多模态交互，支持文本与多模态内容生成。
       x-mint:
         content: |
           ## 鉴权
@@ -225,8 +225,8 @@ paths:
 
           ## 思考模式（Reasoning）
 
-          - Gemini 3 系列使用 `generationConfig.thinkingConfig.thinkingLevel`（如 `high`）。
-          - Gemini 2.5 系列使用 `generationConfig.thinkingConfig.thinkingBudget`（如 `8192`）。
+          - GM 3 系列使用 `generationConfig.thinkingConfig.thinkingLevel`（如 `high`）。
+          - GM 2.5 系列使用 `generationConfig.thinkingConfig.thinkingBudget`（如 `8192`）。
 
           ## 生成参数
 
@@ -237,14 +237,14 @@ paths:
           | `top_p` | 核采样概率 | 0.95 |
           | `stop` | 停止序列 | - |
 
-          Gemini 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降。
+          GM 3 建议保持 `temperature` 为 1.0，过低可能导致推理性能下降。
       parameters:
         - name: model
           in: path
           required: true
           schema:
             type: string
-            example: gemini-2.5-flash
+            example: gm-3.8-flash
           description: 模型名称
       requestBody:
         required: true
